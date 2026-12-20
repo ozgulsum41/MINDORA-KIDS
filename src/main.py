@@ -2,8 +2,10 @@
 """MINDORA-KIDS — Flask API katmanı.
 
 Görevler:
-  - GET  /                : Veli onay kapısı + sohbet arayüzü (templates/index.html)
+  - GET  /                : Veli onay kapısı (telefon + demo OTP) + sohbet arayüzü
   - GET  /health          : Gizli bilgi içermeyen sağlık durumu
+  - POST /send-otp        : Demo amaçlı 6 haneli doğrulama kodu üretir
+  - POST /verify-otp      : Kodu doğrular ve oturumu veli onaylı olarak işaretler
   - POST /analyze         : multipart/form-data veya application/json analiz isteği
   - GET  /history         : Yalnızca maskelenmiş, oturuma özel son 6 mesaj
   - POST /clear-history   : Oturum geçmişini temizler
@@ -15,14 +17,20 @@ Güvenlik ve KVKK:
     eşleştirilir; geçmiş yalnızca bellekte (bellek içi sözlük) tutulur, diske yazılmaz.
   - Geçmişe yalnızca analyzer.build_history_entries() tarafından üretilen MASKELENMİŞ
     metinler eklenir; ham mesaj, fotoğraf veya PII asla saklanmaz.
-  - Doğum yılı istemcide (tarayıcıda) kalır; sunucuya hiçbir zaman gönderilmez.
+  - Veli telefon numarası hiçbir yerde saklanmaz. Yalnızca 6 haneli demo kodun
+    tuzlu HMAC-SHA256 özeti ve 3 dakikalık son kullanma zamanı Flask oturumunda
+    geçici olarak tutulur; kod tek kullanımlıktır.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import logging
 import os
+import secrets
 import sys
 import threading
+import time
 import uuid
 from collections import OrderedDict
 from pathlib import Path
@@ -59,6 +67,7 @@ for _noisy in ("httpx", "httpx2", "google_genai", "google_genai.models", "google
 HISTORY_LIMIT = 6          # analyzer'a bağlam olarak giden ve saklanan en fazla mesaj
 MAX_SESSIONS = 2000        # bellekteki en fazla oturum sayısı (eski oturumlar atılır)
 MAX_REQUEST_BYTES = 6 * 1024 * 1024  # 5 MB fotoğraf + form alanları için üst sınır
+OTP_TTL_SECONDS = 180      # demo doğrulama kodunun geçerlilik süresi (3 dakika)
 
 # ---------------------------------------------------------------------------
 # Flask uygulaması
@@ -149,6 +158,56 @@ def _as_bool(value: Any) -> bool:
 
 def _error(code: str, message: str, status: int):
     return jsonify({"ok": False, "code": code, "error": message}), status
+
+
+# ---------------------------------------------------------------------------
+# Veli telefonu + demo OTP yardımcıları
+# ---------------------------------------------------------------------------
+def _request_data() -> dict:
+    """JSON veya form gövdesini sözlük olarak döndürür (boşsa boş sözlük)."""
+    if request.is_json:
+        data = request.get_json(silent=True)
+        return data if isinstance(data, dict) else {}
+    return request.form.to_dict(flat=True)
+
+
+def _normalize_phone(raw: Any) -> str:
+    """Türkiye cep telefonunu 05XXXXXXXXX biçimine getirir; geçersizse '' döndürür.
+
+    Boşluk, tire, nokta ve parantezler temizlenir. 5XXXXXXXXX (10 hane),
+    05XXXXXXXXX (11 hane) ve +90/90 önekli biçimler kabul edilir.
+    """
+    value = str(raw or "").strip()
+    if not value or any(ch not in "0123456789 +-()." for ch in value):
+        return ""
+    digits = "".join(ch for ch in value if ch in "0123456789")
+    if len(digits) == 12 and digits.startswith("90"):
+        digits = "0" + digits[2:]
+    elif len(digits) == 10 and digits.startswith("5"):
+        digits = "0" + digits
+    if len(digits) != 11 or not digits.startswith("05"):
+        return ""
+    return digits
+
+
+def _mask_phone(digits: str) -> str:
+    """Son iki hane dışında telefonu maskeler: 05** *** ** 67."""
+    return "05** *** ** " + digits[-2:]
+
+
+def _otp_digest(code: str, salt: str) -> str:
+    """Kodu uygulama sırrı ve rastgele tuzla HMAC-SHA256 olarak özetler."""
+    key = app.secret_key
+    if not isinstance(key, bytes):
+        key = str(key).encode("utf-8")
+    message = (salt + ":" + code).encode("utf-8")
+    return hmac.new(key, message, hashlib.sha256).hexdigest()
+
+
+def _clear_otp_session() -> None:
+    """Oturumdaki tek kullanımlık OTP alanlarını siler."""
+    for key in ("otp_hash", "otp_salt", "otp_expires"):
+        session.pop(key, None)
 
 
 def _extract_payload() -> dict:
@@ -273,6 +332,57 @@ def health():
         "history_limit": HISTORY_LIMIT,
         "active_sessions": _history_size(),
     }), 200
+
+
+@app.post("/send-otp")
+def send_otp_endpoint():
+    """Demo amaçlı 6 haneli doğrulama kodu üretir; telefon numarasını saklamaz."""
+    data = _request_data()
+    phone = _normalize_phone(data.get("phone"))
+    if not phone:
+        return _error(
+            "INVALID_PHONE",
+            "Lütfen geçerli bir cep telefonu numarası gir (örnek: 0532 123 45 67).",
+            400,
+        )
+
+    code = f"{secrets.randbelow(1000000):06d}"
+    salt = secrets.token_hex(16)
+    session["otp_hash"] = _otp_digest(code, salt)
+    session["otp_salt"] = salt
+    session["otp_expires"] = time.time() + OTP_TTL_SECONDS
+
+    return jsonify({
+        "status": "sent",
+        "masked_phone": _mask_phone(phone),
+        "demo_code": code,
+        "expires_in": OTP_TTL_SECONDS,
+        "note": "Demo modu: Üretim sürümünde gerçek SMS (Netgsm/Twilio) ile gönderilir.",
+    }), 200
+
+
+@app.post("/verify-otp")
+def verify_otp_endpoint():
+    """Tek kullanımlık kodu doğrular ve oturumu veli onaylı olarak işaretler."""
+    data = _request_data()
+    code = str(data.get("code") or "").strip()
+    if len(code) != 6 or any(ch not in "0123456789" for ch in code):
+        return _error("INVALID_OTP_FORMAT", "Lütfen 6 haneli doğrulama kodunu gir.", 400)
+
+    stored_hash = session.get("otp_hash")
+    salt = session.get("otp_salt")
+    expires = session.get("otp_expires")
+    if not stored_hash or not salt or not isinstance(expires, (int, float)):
+        return _error("OTP_NOT_FOUND", "Önce doğrulama kodu istemelisin.", 400)
+    if time.time() > float(expires):
+        _clear_otp_session()
+        return _error("OTP_EXPIRED", "Doğrulama kodunun süresi doldu. Lütfen yeni kod iste.", 400)
+    if not hmac.compare_digest(_otp_digest(code, salt), stored_hash):
+        return _error("OTP_INVALID", "Doğrulama kodu hatalı. Lütfen tekrar dene.", 400)
+
+    _clear_otp_session()
+    session["parent_verified"] = True
+    return jsonify({"verified": True}), 200
 
 
 @app.post("/analyze")
