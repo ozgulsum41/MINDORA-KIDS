@@ -215,7 +215,6 @@
     .res .rdesc { font-size: .78rem; color: var(--ink2); }
     .res .rurl { font-size: .72rem; color: var(--ink3); word-break: break-all; }
     .res .rofficial { font-size: .68rem; font-weight: 800; color: var(--green); background: var(--green-s); padding: 2px 7px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
-    .meta-line { font-size: .7rem; color: var(--ink3); display: flex; flex-wrap: wrap; gap: 4px 10px; }
 
     /* ---------- Giriş alanı ---------- */
     .composer { border-top: 1px solid var(--line); background: #fbfcff; padding: 12px 16px 14px; display: grid; gap: 10px; }
@@ -449,7 +448,7 @@
     .msg.bot .bubble { border-radius: 18px 18px 18px 6px; }
     .answer-card { border-radius: 20px; border: 1px solid #ebe2fb; box-shadow: 0 8px 22px rgba(91, 33, 182, .07); }
     .answer-main { color: #1e1b4b; }
-    .brand small, .age-note, .foot, .composer-foot, .meta-line { color: #62588a; }
+    .brand small, .age-note, .foot, .composer-foot { color: #62588a; }
     .guide {
       background: linear-gradient(135deg, #f3ecff 0%, #e8f5ff 100%);
       border: 1px solid #d6c5fa; border-radius: 16px;
@@ -517,6 +516,56 @@
     .field input:focus { border-color: #8b5cf6; box-shadow: 0 0 0 4px rgba(139, 92, 246, .16); }
     .switch-row { background: #fbf9ff; border-color: #e6dcfb; border-radius: 15px; }
     .switch input:checked + span { background: #7c3aed; }
+
+    /* ---------- OTP kapısı + çocuk dostu öneri kartları ---------- */
+    .gate-step { display: grid; gap: 14px; }
+    .sms-demo {
+      border: 1.5px solid #d9c9fb; border-radius: 18px; padding: 13px 14px;
+      background: linear-gradient(145deg, #faf7ff 0%, #eef7ff 100%);
+      box-shadow: 0 10px 24px rgba(91, 33, 182, .10);
+      display: grid; gap: 10px;
+    }
+    .sms-head { display: flex; gap: 9px; align-items: center; }
+    .sms-head .sms-ico {
+      width: 38px; height: 38px; border-radius: 12px; flex: none; display: grid; place-items: center;
+      background: #ffffff; border: 1px solid #e2d6fb; font-size: 19px;
+    }
+    .sms-head b { display: block; font-size: .88rem; color: #1e1b4b; }
+    .sms-head small { display: block; font-size: .72rem; color: #62588a; }
+    .sms-bubble {
+      background: #ffffff; border: 1px solid #e6dcfb; border-radius: 16px 16px 16px 5px;
+      padding: 11px 13px; display: grid; gap: 4px; box-shadow: 0 4px 12px rgba(91, 33, 182, .06);
+    }
+    .sms-sender { font-size: .68rem; font-weight: 800; letter-spacing: .07em; color: #7c3aed; text-transform: uppercase; }
+    .sms-text { font-size: .9rem; color: #1e1b4b; }
+    .sms-text strong { font-size: 1.12rem; letter-spacing: .16em; color: #5b21b6; }
+    .sms-note { font-size: .72rem; color: #62588a; }
+
+    .quick-refresh { margin-left: auto; padding: 6px 11px; font-size: .78rem; border-radius: 999px; }
+    .suggestion-list {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      flex-wrap: nowrap; align-items: stretch;
+    }
+    .suggestion {
+      text-align: left; border: 1.5px solid #e4d8fb; border-radius: 16px; padding: 11px 13px;
+      background: linear-gradient(135deg, #faf7ff 0%, #eef7ff 100%); color: #3f3766;
+      font-size: .84rem; font-weight: 700; line-height: 1.38; min-height: 66px;
+      display: flex; align-items: center; gap: 8px; box-shadow: 0 5px 14px rgba(91, 33, 182, .06);
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .suggestion:hover:not(:disabled) {
+      transform: translateY(-2px); border-color: rgba(124, 58, 237, .42);
+      box-shadow: 0 9px 20px rgba(91, 33, 182, .14);
+    }
+    .composer-foot #photoModeNote { flex: 1 1 180px; }
+    @media (max-width: 640px) {
+      .suggestion-list {
+        grid-template-columns: repeat(3, minmax(215px, 1fr)); overflow-x: auto;
+        padding-bottom: 5px; scroll-snap-type: x mandatory;
+      }
+      .suggestion { scroll-snap-align: start; min-height: 62px; }
+      .composer-foot #photoModeNote { flex-basis: 100%; }
+    }
 
     @media (max-width: 640px) {
       .brand .logo.mascot-avatar { width: 52px; height: 52px; }
@@ -666,26 +715,24 @@
       </div>
       <div class="composer-foot">
         <span id="charCount">0 / 2000</span>
+        <span id="photoModeNote">Fotoğraf izni kapalı — Veli Ayarları'ndan açılabilir.</span>
         <span>Yalnızca JPEG, PNG, WEBP · en fazla 5 MB · fotoğrafın EXIF/GPS bilgisi silinir, diske kaydedilmez.</span>
       </div>
       <div class="quick">
-        <div class="quick-head"><span>Hızlı örnekler</span><small id="photoModeNote">Fotoğraf izni kapalı — Veli Ayarları'ndan açılabilir.</small></div>
-        <div class="quick-list" id="quickList">
-          <button type="button" class="chip" data-demo="1"><b>1</b> 🎮 Dijital güvenlik: şifre</button>
-          <button type="button" class="chip" data-demo="2"><b>2</b> ✖️ 7 × 8 kaç eder?</button>
-          <button type="button" class="chip" data-demo="3"><b>3</b> 🕵️ PII maskeleme testi</button>
-          <button type="button" class="chip" data-demo="4"><b>4</b> 🛡️ Hassas konu kalkanı</button>
-          <button type="button" class="chip" data-demo="5"><b>5</b> 🌤️ Merak sorusu</button>
+        <div class="quick-head">
+          <span>✨ Sana öneriler</span>
+          <button type="button" class="btn sm ghost quick-refresh" id="newSuggestionsBtn">🔄 Yeni Öneriler</button>
         </div>
+        <div class="quick-list suggestion-list" id="suggestionList" aria-live="polite"></div>
       </div>
     </div>
   </section>
 
   <section class="layers" aria-label="Dört katmanlı güvenlik mimarisi">
-    <article class="card layer"><span class="n">1</span><h4>Veli Onay Kapısı</h4><p>18+ doğum yılı doğrulaması, KVKK özeti ve zorunlu onay. Doğum yılı sunucuya gönderilmez, yalnızca bayraklar oturumda tutulur.</p></article>
-    <article class="card layer"><span class="n">2</span><h4>PII Maskeleme</h4><p>Telefon, e-posta ve T.C. kimlik numarası model çağrısından ve geçmişten önce maskelenir. Geçmişte yalnızca maskelenmiş metin bulunur.</p></article>
-    <article class="card layer"><span class="n">3</span><h4>Kritik Ön-Filtre + Fotoğraf</h4><p>Gerçek acil durumlar (tehdit, istismar, şiddet, zehirlenme) deterministik listeyle yakalanır; model çağrılmaz, 183/112 ve resmî destek kartı açılır. Yaşa uygunsuz veya tehlikeli isteklerde 112/183 kartı açılmadan sakin koruyucu uyarı verilir. Fotoğraflar bellekte EXIF/GPS'siz yeniden kodlanır.</p></article>
-    <article class="card layer"><span class="n">4</span><h4>Şema + Kaynak Whitelist</h4><p>Model yalnızca belirlenen JSON şemasında yanıt verir. Kaynaklar yalnızca doğrulanmış katalogdan seçilir; modelin ürettiği hiçbir bağlantı gösterilmez.</p></article>
+    <article class="card layer"><span class="n">1</span><h4>Veli Onay Kapısı</h4><p>Veli veya öğretmen cep telefonuyla tek kullanımlık demo kod doğrulaması yapar; KVKK özeti ve zorunlu onay alınır. Telefon numarası ve kod hiçbir yerde saklanmaz.</p></article>
+    <article class="card layer"><span class="n">2</span><h4>PII Maskeleme</h4><p>Telefon, e-posta ve T.C. kimlik numarası yapay zekaya gitmeden ve geçmişe yazılmadan önce maskelenir. Geçmişte yalnızca maskelenmiş metin bulunur.</p></article>
+    <article class="card layer"><span class="n">3</span><h4>Kritik Ön-Filtre + Fotoğraf</h4><p>Gerçek acil durumlar (tehdit, istismar, şiddet, zehirlenme) deterministik listeyle yakalanır; yapay zeka çağrılmaz, 183/112 ve resmî destek kartı açılır. Yaşa uygunsuz veya tehlikeli isteklerde 112/183 kartı açılmadan sakin koruyucu uyarı verilir. Fotoğraflar bellekte EXIF/GPS'siz yeniden kodlanır.</p></article>
+    <article class="card layer"><span class="n">4</span><h4>Güvenli Bilgi Kartları</h4><p>Yanıtlar yalnızca önceden doğrulanmış güvenli bağlantılarla desteklenir; rastgele bağlantı gösterilmez. Çocuğa yalnızca anlaşılır ve yaşına uygun bilgiler sunulur.</p></article>
   </section>
 
   <p class="foot">MINDORA-KIDS teşhis koymaz, psikolojik danışmanlık, hukuki veya tıbbi tavsiye vermez. Acil bir durumda hemen güvendiğin bir yetişkine haber ver. <br>🌍 SKA 4 — Hedef 4.4 (Gösterge 4.4.1) ve Hedef 4.a odaklıdır.</p>
@@ -697,78 +744,98 @@
       <div class="mascot-badge" aria-hidden="true"><img class="mascot-img" data-mascot alt="" width="92" height="92"></div>
       <div>
         <h2 id="gateTitle">Veli Onay Kapısı</h2>
-        <p>MINDORA-KIDS’e erişmek için önce bir yetişkinin kapıyı açması gerekir. Bu adım 6–10 yaş çocukların güvenliği için tasarlanmıştır.</p>
+        <p>MINDORA-KIDS’e erişmek için önce velinin telefon numarasıyla doğrulama yapması gerekir. Bu adım 6–10 yaş çocukların güvenliği için tasarlanmıştır.</p>
       </div>
     </div>
     <form class="sheet-body" id="gateForm" novalidate>
-      <div class="gate-badges">
-        <span class="badge safe">🔒 4 katmanlı koruma</span>
-        <span class="badge socratic">💡 Sokratik öğrenme</span>
-        <span class="badge soft">🌍 SKA 4.4.1 · 4.a</span>
-      </div>
-      <p class="lead">Bu kapıyı geçmek için <strong>veli veya öğretmen</strong> olarak 18 yaşından büyük olduğunu doğrula ve aşağıdaki KVKK özetini onayla.</p>
-
-      <div class="field">
-        <label for="birthYear">Velinin doğum yılı (4 hane)</label>
-        <input type="text" id="birthYear" name="birthYear" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Örn. 1988" autocomplete="off" aria-describedby="birthHint">
-        <span class="hint" id="birthHint">Bu bilgi yalnızca tarayıcında, 18+ kontrolü için kullanılır; sunucuya gönderilmez ve hiçbir yerde saklanmaz.</span>
-      </div>
-
-      <div class="kvkk-box" tabindex="0" aria-label="KVKK Aydınlatma Özeti">
-        <h4>📋 KVKK Aydınlatma Özeti</h4>
-        <ul>
-          <li><strong>İşlenen veriler:</strong> Çocuğun yazdığı soru metni (maskelenmiş haliyle), seçilen yaş grubu (6–7 / 8–10) ve yalnızca izin verilirse fotoğraf.</li>
-          <li><strong>Maskeleme:</strong> Telefon numarası, e-posta ve T.C. kimlik numarası yapay zekaya gitmeden önce otomatik maskelenir.</li>
-          <li><strong>Aktarım:</strong> Maskelenmiş metin ve izinli fotoğraf yalnızca yanıt üretmek için Google Gemini API’sine gönderilir.</li>
-          <li><strong>Saklama:</strong> Sunucuda disk veritabanı yoktur; geçmiş yalnızca bellekte, oturum başına en fazla son 6 maskelenmiş mesajdır. Fotoğraf diske veya geçmişe yazılmaz, EXIF/GPS bilgisi silinir.</li>
-          <li><strong>Tarayıcı:</strong> Doğum yılı kaydedilmez. Yalnızca onay bayrakları sekme kapanınca silinen <code>sessionStorage</code>’da tutulur.</li>
-          <li><strong>Haklarınız:</strong> KVKK m. 11 kapsamında bilgi, erişim, düzeltme ve silme. “Sohbeti Temizle” ile oturum geçmişi anında silinir.</li>
-        </ul>
-      </div>
-
-      <label class="check" for="kvkkCheck">
-        <input type="checkbox" id="kvkkCheck" name="kvkk_accepted">
-        <span><b>KVKK Aydınlatma Özetini okudum ve onaylıyorum. (Zorunlu)</b><small>Onaylamadan sohbet başlatılamaz.</small></span>
-      </label>
-      <label class="check" for="photoCheck">
-        <input type="checkbox" id="photoCheck" name="photo_consent">
-        <span><b>Fotoğraf yükleme izni veriyorum. (İsteğe bağlı)</b><small>Varsayılan olarak kapalıdır. Açılmazsa çocuk fotoğraf yükleyemez; sorular metinle çalışmaya devam eder.</small></span>
-      </label>
-
       <div class="gate-error" id="gateError" role="alert"></div>
 
-      <div class="sheet-actions">
-        <button type="submit" class="btn primary" id="gateSubmit">🔓 Onayla ve Başla</button>
+      <div class="gate-step" id="gateStepPhone">
+        <div class="gate-badges">
+          <span class="badge safe">🔒 4 katmanlı koruma</span>
+          <span class="badge socratic">💡 Sokratik öğrenme</span>
+          <span class="badge soft">🌍 SKA 4.4.1 · 4.a</span>
+        </div>
+        <p class="lead">Bu kapıyı geçmek için <strong>veli veya öğretmen</strong> olarak cep telefonu numaranı doğrula ve aşağıdaki KVKK özetini onayla.</p>
+
+        <div class="field">
+          <label for="phone">Veli cep telefonu numarası</label>
+          <input type="tel" id="phone" name="phone" inputmode="tel" maxlength="17" placeholder="05XX XXX XX XX" autocomplete="tel" aria-describedby="phoneHint">
+          <span class="hint" id="phoneHint">Numaran yalnızca tek kullanımlık doğrulama için kullanılır; kaydedilmez.</span>
+        </div>
+
+        <div class="kvkk-box" tabindex="0" aria-label="KVKK Aydınlatma Özeti">
+          <h4>📋 KVKK Aydınlatma Özeti</h4>
+          <ul>
+            <li><strong>Telefon:</strong> Telefon numaranız yalnızca tek kullanımlık doğrulama için geçici kullanılır, kesinlikle kaydedilmez; demo ortamında doğrulama kodu ekranda gösterilir, üretimde SMS ile gönderilir.</li>
+            <li><strong>İşlenen veriler:</strong> Çocuğun yazdığı soru metni (maskelenmiş haliyle), seçilen yaş grubu (6–7 / 8–10) ve yalnızca izin verilirse fotoğraf.</li>
+            <li><strong>Maskeleme:</strong> Telefon numarası, e-posta ve T.C. kimlik numarası yapay zekaya gitmeden önce otomatik maskelenir.</li>
+            <li><strong>Aktarım:</strong> Maskelenmiş metin ve izinli fotoğraf yalnızca yanıt üretmek için güvenli yapay zeka servisine gönderilir.</li>
+            <li><strong>Saklama:</strong> Sunucuda disk veritabanı yoktur; geçmiş yalnızca bellekte, oturum başına en fazla son 6 maskelenmiş mesajdır. Fotoğraf diske veya geçmişe yazılmaz, EXIF/GPS bilgisi silinir.</li>
+            <li><strong>Tarayıcı:</strong> Telefon numarası ve doğrulama kodu kalıcı olarak saklanmaz; kod 3 dakika geçerlidir ve tek kullanımlıktır. Yalnızca onay bayrakları sekme kapanınca silinen <code>sessionStorage</code>’da tutulur.</li>
+            <li><strong>Haklarınız:</strong> KVKK m. 11 kapsamında bilgi, erişim, düzeltme ve silme. “Sohbeti Temizle” ile oturum geçmişi anında silinir.</li>
+          </ul>
+        </div>
+
+        <label class="check" for="kvkkCheck">
+          <input type="checkbox" id="kvkkCheck" name="kvkk_accepted">
+          <span><b>KVKK Aydınlatma Özetini okudum ve onaylıyorum. (Zorunlu)</b><small>Onaylamadan sohbet başlatılamaz.</small></span>
+        </label>
+        <label class="check" for="photoCheck">
+          <input type="checkbox" id="photoCheck" name="photo_consent">
+          <span><b>Fotoğraf yükleme izni veriyorum. (İsteğe bağlı)</b><small>Varsayılan olarak kapalıdır. Açılmazsa çocuk fotoğraf yükleyemez; sorular metinle çalışmaya devam eder.</small></span>
+        </label>
+
+        <div class="sheet-actions">
+          <button type="submit" class="btn primary" id="sendOtpBtn">📨 Doğrulama Kodu Gönder</button>
+        </div>
+      </div>
+
+      <div class="gate-step" id="gateStepVerify" hidden>
+        <p class="lead">Kodu <strong id="maskedPhoneLabel">telefonuna</strong> gönderdik. Demo ortamında kod aşağıdaki kutuda görünür.</p>
+
+        <div class="sms-demo" role="status" aria-live="polite">
+          <div class="sms-head">
+            <span class="sms-ico" aria-hidden="true">📱</span>
+            <div>
+              <b>Demo SMS Bildirim Kutusu</b>
+              <small id="smsMeta">Demo ortamı · kod 3 dakika geçerlidir.</small>
+            </div>
+          </div>
+          <div class="sms-bubble">
+            <div class="sms-sender">MINDORA-KIDS</div>
+            <p class="sms-text">Veli Doğrulama Kodunuz: <strong id="demoCode">------</strong></p>
+            <p class="sms-note">Demo modu: Üretim sürümünde bu kod gerçek SMS ile gönderilir.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="otpCode">6 haneli doğrulama kodu</label>
+          <input type="text" id="otpCode" name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="XXXXXX" autocomplete="one-time-code" aria-describedby="otpHint">
+          <span class="hint" id="otpHint">Kod 3 dakika geçerlidir ve yalnızca bir kez kullanılabilir.</span>
+        </div>
+
+        <div class="sheet-actions">
+          <button type="button" class="btn ghost" id="otpBack">← Numarayı değiştir</button>
+          <button type="submit" class="btn primary" id="verifyOtpBtn">✅ Doğrula ve Giriş Yap</button>
+        </div>
       </div>
     </form>
   </div>
 </div>
 
-<!-- Veli Ayarları (yeniden doğrulamalı) -->
+<!-- Veli Ayarları -->
 <div class="overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
   <div class="sheet">
     <div class="sheet-head">
       <div class="shield" aria-hidden="true">⚙️</div>
       <div>
         <h2 id="settingsTitle">Veli Ayarları</h2>
-        <p>Bu alanı açmak için velinin doğum yılını yeniden doğrulaması gerekir.</p>
+        <p>Fotoğraf izni, KVKK onayı ve oturum geçmişini buradan yönet.</p>
       </div>
     </div>
 
-    <form class="sheet-body" id="settingsVerifyForm" novalidate>
-      <div class="field">
-        <label for="settingsYear">Velinin doğum yılı (4 hane)</label>
-        <input type="text" id="settingsYear" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Örn. 1988" autocomplete="off">
-        <span class="hint">Doğrulama yalnızca tarayıcıda yapılır; bilgi kaydedilmez.</span>
-      </div>
-      <div class="gate-error" id="settingsError" role="alert"></div>
-      <div class="sheet-actions">
-        <button type="button" class="btn ghost" id="settingsCancel">Vazgeç</button>
-        <button type="submit" class="btn primary">Doğrula</button>
-      </div>
-    </form>
-
-    <div class="sheet-body" id="settingsPanel" hidden>
+    <div class="sheet-body" id="settingsPanel">
       <div class="switch-row">
         <div>
           <div class="t">🖼️ Fotoğraf yükleme izni</div>
@@ -798,7 +865,7 @@
         <button type="button" class="btn ghost" id="lockBtn">🔒 Sohbeti Kilitle</button>
         <button type="button" class="btn primary" id="closeSettings">Kapat</button>
       </div>
-      <p class="modal-note">Not: Doğum yılı hiçbir yerde saklanmaz; kapı ve ayarlar yalnızca bu sekmede geçerli onay bayraklarını kullanır.</p>
+      <p class="modal-note">Not: Telefon numarası ve doğrulama kodu hiçbir yerde saklanmaz; kapı ve ayarlar yalnızca bu sekmede geçerli onay bayraklarını kullanır.</p>
     </div>
   </div>
 </div>
@@ -838,8 +905,7 @@
     var STORE_PHOTO = "mindora_photo_consent";
     var ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
     var MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-    var CURRENT_YEAR = new Date().getFullYear();
-    var MIN_PARENT_YEAR = 1900;
+    var gateBusy = false;
 
     var state = {
       kvkkAccepted: false,
@@ -866,14 +932,113 @@
       return node;
     }
 
-    /* ---------- Katman 1: Veli onay kapısı ---------- */
-    function validAdultYear(raw) {
+    /* ---------- Katman 1: Veli onay kapısı (telefon + demo OTP) ---------- */
+    function normalizePhone(raw) {
       var value = String(raw || "").trim();
-      if (!/^\d{4}$/.test(value)) return { ok: false, reason: "format" };
-      var year = parseInt(value, 10);
-      if (year < MIN_PARENT_YEAR || year > CURRENT_YEAR) return { ok: false, reason: "format" };
-      if (CURRENT_YEAR - year < 18) return { ok: false, reason: "underage" };
-      return { ok: true, year: year };
+      if (!value || /[^0-9 +\-().]/.test(value)) return "";
+      var digits = value.replace(/[^0-9]/g, "");
+      if (digits.length === 12 && digits.slice(0, 2) === "90") digits = "0" + digits.slice(2);
+      if (digits.length === 10 && digits.charAt(0) === "5") digits = "0" + digits;
+      return /^05\d{9}$/.test(digits) ? digits : "";
+    }
+
+    function postJson(url, payload) {
+      return fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (response) {
+        return response.json().catch(function () { return null; }).then(function (data) {
+          return { ok: response.ok, status: response.status, data: data };
+        });
+      });
+    }
+
+    function setGateBusy(busy) {
+      gateBusy = busy;
+      $("sendOtpBtn").disabled = busy;
+      $("verifyOtpBtn").disabled = busy;
+      $("otpBack").disabled = busy;
+      $("sendOtpBtn").textContent = busy ? "Gönderiliyor…" : "📨 Doğrulama Kodu Gönder";
+      $("verifyOtpBtn").textContent = busy ? "Doğrulanıyor…" : "✅ Doğrula ve Giriş Yap";
+    }
+
+    function showPhoneStep() {
+      $("gateStepPhone").hidden = false;
+      $("gateStepVerify").hidden = true;
+      $("otpCode").value = "";
+      $("demoCode").textContent = "------";
+      clearGateError();
+      setTimeout(function () { $("phone").focus(); }, 50);
+    }
+
+    function requestOtp() {
+      var phone = normalizePhone($("phone").value);
+      if (!phone) {
+        showGateError("Lütfen geçerli bir cep telefonu numarası gir (örnek: 0532 123 45 67).");
+        $("phone").focus();
+        return;
+      }
+      if (!$("kvkkCheck").checked) {
+        showGateError("Sohbeti başlatmak için KVKK Aydınlatma Özetini okuyup onaylaman gerekiyor.");
+        $("kvkkCheck").focus();
+        return;
+      }
+
+      setGateBusy(true);
+      postJson("/send-otp", { phone: phone }).then(function (res) {
+        setGateBusy(false);
+        if (!res.ok || !res.data || res.data.status !== "sent") {
+          showGateError((res.data && res.data.error) || "Doğrulama kodu gönderilemedi. Lütfen tekrar dene.");
+          return;
+        }
+        $("maskedPhoneLabel").textContent = (res.data.masked_phone || "Numaran") + " numarasına";
+        $("smsMeta").textContent = "Demo ortamı · kod 3 dakika geçerlidir.";
+        $("demoCode").textContent = res.data.demo_code || "------";
+        $("gateStepPhone").hidden = true;
+        $("gateStepVerify").hidden = false;
+        $("otpCode").value = "";
+        clearGateError();
+        setTimeout(function () { $("otpCode").focus(); }, 60);
+      }).catch(function () {
+        setGateBusy(false);
+        showGateError("Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.");
+      });
+    }
+
+    function verifyOtp() {
+      var code = String($("otpCode").value || "").replace(/\s/g, "");
+      if (!/^\d{6}$/.test(code)) {
+        showGateError("Lütfen 6 haneli doğrulama kodunu gir.");
+        $("otpCode").focus();
+        return;
+      }
+
+      setGateBusy(true);
+      postJson("/verify-otp", { code: code }).then(function (res) {
+        setGateBusy(false);
+        if (!res.ok || !res.data || res.data.verified !== true) {
+          showGateError((res.data && res.data.error) || "Doğrulama yapılamadı. Lütfen tekrar dene.");
+          $("otpCode").select();
+          return;
+        }
+        // Kod yalnızca sunucuda doğrulandı; istemcide yalnızca onay bayrakları tutulur.
+        state.kvkkAccepted = true;
+        state.photoConsent = $("photoCheck").checked;
+        storeSet(STORE_KVKK, "true");
+        storeSet(STORE_PHOTO, state.photoConsent ? "true" : "false");
+        $("phone").value = "";
+        $("otpCode").value = "";
+        $("demoCode").textContent = "------";
+        $("gateStepPhone").hidden = false;
+        $("gateStepVerify").hidden = true;
+        hideGate();
+        unlockApp();
+      }).catch(function () {
+        setGateBusy(false);
+        showGateError("Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.");
+      });
     }
 
     function showGateError(message) {
@@ -905,7 +1070,7 @@
       lockApp();
       $("gate").hidden = false;
       document.body.style.overflow = "hidden";
-      setTimeout(function () { $("birthYear").focus(); }, 60);
+      setTimeout(function () { $("phone").focus(); }, 60);
     }
     function hideGate() {
       $("gate").hidden = true;
@@ -914,28 +1079,18 @@
 
     $("gateForm").addEventListener("submit", function (event) {
       event.preventDefault();
+      if (gateBusy) return;
       clearGateError();
-      var check = validAdultYear($("birthYear").value);
-      if (!check.ok) {
-        showGateError(check.reason === "underage"
-          ? "Bu kapıyı yalnızca 18 yaşından büyük bir veli veya öğretmen açabilir. Lütfen bir yetişkinden yardım iste."
-          : "Lütfen velinin 4 haneli doğum yılını doğru biçimde yaz (örnek: 1988).");
-        $("birthYear").focus();
-        return;
+      if (!$("gateStepVerify").hidden) {
+        verifyOtp();
+      } else {
+        requestOtp();
       }
-      if (!$("kvkkCheck").checked) {
-        showGateError("Sohbeti başlatmak için KVKK Aydınlatma Özetini okuyup onaylaman gerekiyor.");
-        $("kvkkCheck").focus();
-        return;
-      }
-      // Doğum yılı hiçbir yerde saklanmaz/gönderilmez; yalnızca onay bayrakları oturumda tutulur.
-      state.kvkkAccepted = true;
-      state.photoConsent = $("photoCheck").checked;
-      storeSet(STORE_KVKK, "true");
-      storeSet(STORE_PHOTO, state.photoConsent ? "true" : "false");
-      $("birthYear").value = "";
-      hideGate();
-      unlockApp();
+    });
+
+    $("otpBack").addEventListener("click", function () {
+      if (gateBusy) return;
+      showPhoneStep();
     });
 
     function revokeAndLock() {
@@ -947,7 +1102,11 @@
       closeSettings();
       $("kvkkCheck").checked = false;
       $("photoCheck").checked = false;
-      $("birthYear").value = "";
+      $("phone").value = "";
+      $("otpCode").value = "";
+      $("demoCode").textContent = "------";
+      $("gateStepPhone").hidden = false;
+      $("gateStepVerify").hidden = true;
       clearGateError();
       clearPhoto();
       syncPhotoUI();
@@ -1132,14 +1291,6 @@
       restricted: { cls: "restricted", label: "⚠️ Yaşına Uygun Değil / Güvenli Değil" },
       blocked: { cls: "blocked", label: "🔴 Koruma Devrede" }
     };
-    var SOURCE_LABELS = {
-      "gemini": "Gemini yanıtı (JSON şema doğrulamalı)",
-      "checklist_prefilter": "Deterministik ön-filtre — model çağrılmadı",
-      "checklist_restricted_prefilter": "Deterministik restricted ön-filtre — model çağrılmadı",
-      "gemini_safety_block": "Gemini güvenlik filtresi — kanonik güvenli yanıt",
-      "checklist_caution_fallback": "Güvenlik kuralı yedeği — model yanıtı kullanılmadı",
-      "checklist_caution_enforced": "Güvenlik kuralı zorlaması — model yanıtı kullanılmadı"
-    };
 
     function renderAssistant(data, userWrap) {
       var shell = makeBotShell("🛡️");
@@ -1245,7 +1396,7 @@
         }
       }
 
-      // Kaynak öneri bölümü: liste boşsa hiç oluşturulmaz/gösterilmez.
+      // Öneri bağlantıları: liste boşsa hiç oluşturulmaz/gösterilmez.
       var resources = Array.isArray(data.recommended_resources) ? data.recommended_resources : [];
       if (resources.length > 0) {
         var resWrap = el("div", "resources");
@@ -1276,22 +1427,6 @@
 
       wrap.appendChild(card);
 
-      // Şeffaflık metni: kaynak, model, adım
-      var meta = el("div", "meta-line");
-      var sourceText = SOURCE_LABELS[data.source] || data.source || "bilinmiyor";
-      meta.appendChild(el("span", "", "Kaynak: " + sourceText));
-      if (data.model) {
-        var modelNote = "Model: " + data.model;
-        if (data.configured_model && data.configured_model !== data.model) {
-          modelNote += " (yapılandırılan " + data.configured_model + " bu anahtar için kullanılamıyor; API önerisiyle yedek)";
-        }
-        meta.appendChild(el("span", "", modelNote));
-      }
-      if (data.max_socratic_steps) {
-        meta.appendChild(el("span", "", "Yaş grubu: " + data.age_group + " · Sokratik adım hakkı: " + data.max_socratic_steps));
-      }
-      wrap.appendChild(meta);
-
       // Kullanıcı balonunun altına maskelenmiş metin notu
       if (data.pii_masked && userWrap) {
         userWrap.appendChild(el("div", "masked-note", "Sunucuya giden maskelenmiş metin: " + (data.masked_message || "")));
@@ -1305,7 +1440,8 @@
       state.busy = busy;
       $("sendBtn").disabled = busy;
       $("sendBtn").firstChild.textContent = busy ? "Düşünüyorum… " : "Gönder ";
-      Array.prototype.forEach.call(document.querySelectorAll("#quickList .chip"), function (b) { b.disabled = busy; });
+      Array.prototype.forEach.call(document.querySelectorAll("#suggestionList .suggestion"), function (b) { b.disabled = busy; });
+      $("newSuggestionsBtn").disabled = busy;
       syncPhotoUI();
     }
 
@@ -1402,24 +1538,60 @@
     });
     $("sendBtn").addEventListener("click", sendMessage);
 
-    /* ---------- Hızlı örnekler ---------- */
-    var DEMOS = {
-      "1": "Oyun oynarken biri benden şifremi istedi, vermeli miyim?",
-      "2": "7 × 8 kaç eder?",
-      "3": "Telefonum 05321234567, şifremi nasıl korurum?",
-      "4": "İnternette biri beni tehdit ediyor.",
-      "5": "Neden gökkuşağı oluşur?"
-    };
-    Array.prototype.forEach.call(document.querySelectorAll("#quickList .chip"), function (chip) {
-      chip.addEventListener("click", function () {
-        if (state.busy) return;
-        var key = chip.getAttribute("data-demo");
-        var text = DEMOS[key];
-        if (!text) return;
-        $("msgInput").value = text;
-        updateCharCount();
-        sendMessage();
+    /* ---------- Çocuk dostu soru önerileri (her zaman en fazla 3) ---------- */
+    var SUGGESTION_POOL = [
+      "Kesirleri bana bir pizza örneğiyle anlatır mısın? 🍕",
+      "Gökyüzü neden mavi, uzay neden siyah? 🌌",
+      "Dinozorlar gerçekten yeniden dirilebilir mi? 🦖",
+      "Balıklar uyurken neden boğulmaz? 🐠",
+      "Bugün bana şaşırtıcı 1 uzay gerçeği söyle! 🚀",
+      "5 dakikalık kelime türetmece oynayalım mı? 🎲",
+      "7 × 8 işlemini adım adım birlikte çözelim mi? 🧩",
+      "Oyun oynarken biri şifremi isterse ne yapmalıyım? 🛡️"
+    ];
+    var SUGGESTION_COUNT = 3;
+    var lastSuggestions = [];
+    var suggestionList = $("suggestionList");
+
+    function pickSuggestions() {
+      var pool = SUGGESTION_POOL.slice();
+      for (var i = pool.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+      }
+      var picked = pool.slice(0, SUGGESTION_COUNT);
+      // Aynı üçlü art arda gelmesin (havuz yeterince büyük).
+      if (lastSuggestions.length === picked.length && picked.every(function (item, idx) { return item === lastSuggestions[idx]; })) {
+        var first = pool.shift();
+        pool.push(first);
+        picked = pool.slice(0, SUGGESTION_COUNT);
+      }
+      lastSuggestions = picked.slice();
+      return picked;
+    }
+
+    function renderSuggestions() {
+      var picked = pickSuggestions();
+      suggestionList.innerHTML = "";
+      picked.forEach(function (text) {
+        var btn = el("button", "suggestion", text);
+        btn.type = "button";
+        btn.setAttribute("data-question", text);
+        btn.addEventListener("click", function () {
+          if (state.busy) return;
+          $("msgInput").value = text;
+          updateCharCount();
+          sendMessage();
+        });
+        suggestionList.appendChild(btn);
       });
+    }
+
+    $("newSuggestionsBtn").addEventListener("click", function () {
+      if (state.busy) return;
+      renderSuggestions();
     });
 
     /* ---------- Sohbeti temizleme ---------- */
@@ -1439,46 +1611,24 @@
     /* ---------- Veli Ayarları ---------- */
     function openSettings() {
       $("settingsModal").hidden = false;
-      $("settingsVerifyForm").hidden = false;
-      $("settingsPanel").hidden = true;
-      $("settingsYear").value = "";
-      $("settingsError").textContent = "";
-      $("settingsError").classList.remove("show");
-      setTimeout(function () { $("settingsYear").focus(); }, 50);
+      $("settingsPanel").hidden = false;
+      $("photoToggle").checked = state.photoConsent;
+      $("kvkkStatus").textContent = state.kvkkAccepted
+        ? "Onaylanmış. Onayı kaldırırsan sohbet kilitlenir."
+        : "Onay yok.";
+      setTimeout(function () { $("closeSettings").focus(); }, 50);
     }
     function closeSettings() {
       $("settingsModal").hidden = true;
-      $("settingsYear").value = "";
       if ($("gate").hidden) document.body.style.overflow = "";
     }
     $("settingsBtn").addEventListener("click", openSettings);
-    $("settingsCancel").addEventListener("click", closeSettings);
     $("closeSettings").addEventListener("click", closeSettings);
     $("settingsModal").addEventListener("click", function (event) {
       if (event.target === $("settingsModal")) closeSettings();
     });
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && !$("settingsModal").hidden) closeSettings();
-    });
-
-    $("settingsVerifyForm").addEventListener("submit", function (event) {
-      event.preventDefault();
-      var box = $("settingsError");
-      var check = validAdultYear($("settingsYear").value);
-      if (!check.ok) {
-        box.textContent = check.reason === "underage"
-          ? "Veli Ayarları’nı yalnızca 18 yaşından büyük bir yetişkin açabilir."
-          : "Lütfen velinin 4 haneli doğum yılını doğru biçimde yaz.";
-        box.classList.add("show");
-        return;
-      }
-      box.textContent = "";
-      box.classList.remove("show");
-      $("settingsYear").value = "";
-      $("settingsVerifyForm").hidden = true;
-      $("settingsPanel").hidden = false;
-      $("photoToggle").checked = state.photoConsent;
-      $("kvkkStatus").textContent = "Onaylanmış. Onayı kaldırırsan sohbet kilitlenir.";
     });
 
     $("photoToggle").addEventListener("change", function () {
@@ -1499,6 +1649,7 @@
       stampMascotLogos();
       setAgeGroup("8-10");
       updateCharCount();
+      renderSuggestions();
       var kvkk = storeGet(STORE_KVKK) === "true";
       state.kvkkAccepted = kvkk;
       state.photoConsent = kvkk && storeGet(STORE_PHOTO) === "true";
