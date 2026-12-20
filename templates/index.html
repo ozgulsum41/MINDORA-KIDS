@@ -160,6 +160,7 @@
     .badge.safe { background: var(--green-s); color: var(--green); border-color: #bfe6cf; }
     .badge.caution { background: var(--amber-s); color: var(--amber); border-color: #f3d7a6; }
     .badge.blocked { background: var(--rose-s); color: var(--rose); border-color: #f6c9d5; }
+    .badge.restricted { background: #fff1e6; color: #9a3412; border-color: #f7c7a3; }
     .badge.socratic { background: var(--indigo-s); color: var(--indigo-d); border-color: #d6d9ff; }
     .badge.direct { background: var(--sky-s); color: var(--sky); border-color: #bfe0f7; }
     .badge.mode-blocked { background: #f3e8ff; color: #6b21a8; border-color: #e2d0f8; }
@@ -183,10 +184,24 @@
     .notice.privacy { background: var(--teal-s); border-color: #bfeadf; color: #0d5c55; }
     .notice.adult { background: var(--amber-s); border-color: #f3d7a6; color: #7c4306; }
     .notice.block { background: var(--rose-s); border-color: #f6c9d5; color: #8a1030; }
+    .notice.restricted { background: #fff6ec; border-color: #f7d3b0; color: #8a4515; }
     .notice.info { background: var(--indigo-s); border-color: #d6d9ff; color: #3832a8; }
     .notice b { font-weight: 800; }
     .notice a { color: inherit; font-weight: 800; text-decoration: underline; word-break: break-word; }
     .resources { display: grid; gap: 8px; }
+    .support { display: grid; gap: 8px; background: #fff8f8; border: 1px solid #f6d5d9; border-radius: 14px; padding: 11px 12px; }
+    .support-title { font-size: .82rem; font-weight: 800; color: #8a1030; }
+    .support-grid { display: grid; gap: 7px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .support-card {
+      display: flex; gap: 9px; align-items: flex-start; padding: 9px 11px; border-radius: 11px;
+      border: 1px solid #f0d2d7; background: #fff; color: inherit; text-decoration: none;
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .support-card:hover { transform: translateY(-1px); border-color: #e6aab4; box-shadow: 0 4px 12px rgba(138,16,48,.08); }
+    .support-card .s-ico { font-size: 17px; line-height: 1.25; }
+    .support-card .s-label { display: block; font-size: .78rem; font-weight: 800; color: #8a1030; }
+    .support-card .s-value { display: block; font-size: .8rem; color: var(--ink2); word-break: break-word; }
+    .support-card.phone .s-value { font-size: .95rem; font-weight: 800; color: var(--rose); letter-spacing: .02em; }
     .res {
       display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 13px;
       border: 1px solid var(--line); background: #fcfdff; text-decoration: none; color: inherit;
@@ -408,7 +423,7 @@
   <section class="layers" aria-label="Dört katmanlı güvenlik mimarisi">
     <article class="card layer"><span class="n">1</span><h4>Veli Onay Kapısı</h4><p>18+ doğum yılı doğrulaması, KVKK özeti ve zorunlu onay. Doğum yılı sunucuya gönderilmez, yalnızca bayraklar oturumda tutulur.</p></article>
     <article class="card layer"><span class="n">2</span><h4>PII Maskeleme</h4><p>Telefon, e-posta ve T.C. kimlik numarası model çağrısından ve geçmişten önce maskelenir. Geçmişte yalnızca maskelenmiş metin bulunur.</p></article>
-    <article class="card layer"><span class="n">3</span><h4>Kritik Ön-Filtre + Fotoğraf</h4><p>Tehlike içeren kritik konular deterministik listeyle yakalanır; model çağrılmaz, güvenilir yetişkin ve resmi hatlar (183, 112) gösterilir. Fotoğraflar bellek içinde EXIF/GPS'siz yeniden kodlanır.</p></article>
+    <article class="card layer"><span class="n">3</span><h4>Kritik Ön-Filtre + Fotoğraf</h4><p>Gerçek acil durumlar (tehdit, istismar, şiddet, zehirlenme) deterministik listeyle yakalanır; model çağrılmaz, 183/112 ve resmî destek kartı açılır. Yaşa uygunsuz veya tehlikeli isteklerde 112/183 kartı açılmadan sakin koruyucu uyarı verilir. Fotoğraflar bellekte EXIF/GPS'siz yeniden kodlanır.</p></article>
     <article class="card layer"><span class="n">4</span><h4>Şema + Kaynak Whitelist</h4><p>Model yalnızca belirlenen JSON şemasında yanıt verir. Kaynaklar yalnızca doğrulanmış katalogdan seçilir; modelin ürettiği hiçbir bağlantı gösterilmez.</p></article>
   </section>
 
@@ -826,11 +841,13 @@
     var SAFETY_BADGES = {
       safe: { cls: "safe", label: "🟢 Güvenli" },
       caution: { cls: "caution", label: "🟠 Dikkat — Güvenlik Tavsiyesi" },
+      restricted: { cls: "restricted", label: "⚠️ Yaşına Uygun Değil / Güvenli Değil" },
       blocked: { cls: "blocked", label: "🔴 Koruma Devrede" }
     };
     var SOURCE_LABELS = {
       "gemini": "Gemini yanıtı (JSON şema doğrulamalı)",
       "checklist_prefilter": "Deterministik ön-filtre — model çağrılmadı",
+      "checklist_restricted_prefilter": "Deterministik restricted ön-filtre — model çağrılmadı",
       "gemini_safety_block": "Gemini güvenlik filtresi — kanonik güvenli yanıt",
       "checklist_caution_fallback": "Güvenlik kuralı yedeği — model yanıtı kullanılmadı",
       "checklist_caution_enforced": "Güvenlik kuralı zorlaması — model yanıtı kullanılmadı"
@@ -867,6 +884,11 @@
         blockNotice.appendChild(el("span", "", "🛑"));
         blockNotice.appendChild(el("span", "", "Bu konuşma güvenlik kalkanı tarafından durduruldu. Aşağıdaki güvenli yönlendirmeyi dikkatle oku ve mutlaka güvendiğin bir yetişkine haber ver."));
         card.appendChild(blockNotice);
+      } else if (data.safety_level === "restricted") {
+        var restrictNotice = el("div", "notice restricted");
+        restrictNotice.appendChild(el("span", "", "🛡️"));
+        restrictNotice.appendChild(el("span", "", "Bu konu yaşına uygun değil ya da senin için güvenli değil. Güvenliğin için bu konuda yardımcı olamam."));
+        card.appendChild(restrictNotice);
       } else if (data.adult_guidance_needed) {
         var adultNotice = el("div", "notice adult");
         adultNotice.appendChild(el("span", "", "👨‍👩‍👧"));
@@ -902,8 +924,42 @@
         card.appendChild(pii);
       }
 
+      // Destek kartı (183 / 112 / Güvenli Web / İhbar Web) YALNIZCA blocked
+      // sonuçlarda ve yalnızca adult_guidance_needed === true + dolu listede açılır.
+      var supportContacts = Array.isArray(data.support_contacts) ? data.support_contacts : [];
+      if (data.adult_guidance_needed === true && supportContacts.length > 0) {
+        var supportWrap = el("div", "support");
+        supportWrap.appendChild(el("div", "support-title", "📞 Acil Destek Hatları ve Resmî Siteler"));
+        var supportGrid = el("div", "support-grid");
+        supportContacts.forEach(function (contact) {
+          if (!contact) return;
+          var isPhone = contact.kind === "phone" && contact.value;
+          var hasUrl = contact.kind === "website" && contact.url;
+          if (!isPhone && !hasUrl) return;
+          var contactLink = el("a", "support-card " + (isPhone ? "phone" : "web"));
+          if (isPhone) {
+            contactLink.href = "tel:" + String(contact.value).replace(/[^\d+]/g, "");
+          } else {
+            contactLink.href = String(contact.url);
+            contactLink.target = "_blank";
+            contactLink.rel = "noopener noreferrer";
+          }
+          contactLink.appendChild(el("span", "s-ico", isPhone ? "📞" : "🌐"));
+          var sBody = el("span", "");
+          sBody.appendChild(el("span", "s-label", String(contact.label || "")));
+          sBody.appendChild(el("span", "s-value", isPhone ? String(contact.value) : String(contact.url)));
+          contactLink.appendChild(sBody);
+          supportGrid.appendChild(contactLink);
+        });
+        if (supportGrid.childNodes.length) {
+          supportWrap.appendChild(supportGrid);
+          card.appendChild(supportWrap);
+        }
+      }
+
+      // Kaynak öneri bölümü: liste boşsa hiç oluşturulmaz/gösterilmez.
       var resources = Array.isArray(data.recommended_resources) ? data.recommended_resources : [];
-      if (resources.length) {
+      if (resources.length > 0) {
         var resWrap = el("div", "resources");
         resources.forEach(function (res) {
           if (!res || !res.url || !res.title) return;
