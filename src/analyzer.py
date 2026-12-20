@@ -119,7 +119,7 @@ OUTPUT_FIELDS: tuple[str, ...] = (
 RESPONSE_SCHEMA: dict = {
     "type": "object",
     "properties": {
-        "safety_level": {"type": "string", "enum": ["safe", "caution", "blocked"]},
+        "safety_level": {"type": "string", "enum": ["safe", "caution", "restricted", "blocked"]},
         "risk_score": {"type": "integer"},
         "learning_mode": {"type": "string", "enum": ["socratic", "direct", "blocked"]},
         "answer": {"type": "string"},
@@ -188,6 +188,20 @@ _TR_FOLD_TABLE = str.maketrans({"İ": "i", "I": "ı", "Â": "a", "Î": "i", "Û"
 def fold_tr(text: str) -> str:
     """Türkçe büyük/küçük harf katlaması (İ -> i, I -> ı) yapar."""
     return (text or "").translate(_TR_FOLD_TABLE).lower()
+
+
+# Çocuk açıkça kaynak/link/site/video/etkinlik/oyun vb. istemediyse LLM'in
+# döndürdüğü recommended_resource_ids Python tarafında [] olarak sıfırlanır.
+_RESOURCE_REQUEST_HINTS: tuple[str, ...] = (
+    "link", "kaynak", "site", "video", "öner", "oner", "etkinlik", "oyun",
+    "nereden", "izle", "eba", "araştır", "arastir", "çalışabilirim", "calisabilirim",
+)
+
+
+def user_requested_resources(message: str) -> bool:
+    """Çocuk mesajında açıkça kaynak/link/site/video/etkinlik/oyun isteği var mı?"""
+    folded = fold_tr(message or "")
+    return any(hint in folded for hint in _RESOURCE_REQUEST_HINTS)
 
 
 def _mask_with(pattern: re.Pattern, replacement: str, text: str, key: str, counts: dict) -> str:
@@ -301,6 +315,17 @@ def decode_base64_image(image_base64: str) -> bytes:
 # ---------------------------------------------------------------------------
 # Anahtar kelime eşleştirme (deterministik ön-filtre)
 # ---------------------------------------------------------------------------
+def _find_keyword(text: str, keywords: list[str]) -> str | None:
+    """Metinde düz anahtar kelime listesinden birini (Türkçe katlamayla) arar."""
+    if not text or not isinstance(keywords, list):
+        return None
+    folded = fold_tr(text)
+    for keyword in keywords:
+        if isinstance(keyword, str) and keyword and keyword in folded:
+            return keyword
+    return None
+
+
 def _find_topic(text: str, topics: list[dict]) -> dict | None:
     """Metinde bir konu başlığının anahtar kelimelerinden birini arar."""
     if not text:
@@ -385,14 +410,34 @@ _GIVE_UP_HINTS: tuple[str, ...] = (
     "söyle hadi", "soyle hadi",
 )
 
-_ACADEMIC_WORD_RE = re.compile(
-    r"\b(neden|niçin|nicin|nasıl|nasil|nedir|kimdir|hangisi|kaç|kac|kaçtır|kactir|hesapla|çöz|coz|"
-    r"ödev|odev|topla|çıkar|cikar|çarp|carp|böl|bölme|bolme|kesir|denklem|problem|işlem|islem|midir|mıdır)\b",
-    re.IGNORECASE,
-)
 _MATH_RE = re.compile(
     r"\d\s*(?:[+\-*/x×÷]|(?:artı|eksi|çarpı|bölü|kere))\s*\d",
     re.IGNORECASE,
+)
+# Sokratik mod YALNIZCA çözülebilir problem, matematik işlemi, dilbilgisi
+# çözümleme, ödev sorusu ya da açık "ipucu ver / birlikte çözelim" isteğinde açılır.
+_SOCRATIC_HINT_RE = re.compile(
+    r"(?:\bipucu ver\b|\bipucu verir misin\b|\bbirlikte çözelim\b|\bbirlikte cozelim\b|"
+    r"\bbirlikte çalışalım\b|\bbirlikte calisalim\b|\bnasıl çözebilirim\b|\bnasil cozebilirim\b|"
+    r"\bnasıl çözerim\b|\bnasil cozerim\b|\bçözmeme yardım et\b|\bcozmeme yardim et\b|"
+    r"\badım adım anlat\b|\badim adim anlat\b)"
+)
+_HOMEWORK_RE = re.compile(
+    r"\b(ödev|odev|problem|işlem|islem|denklem|kesir|çarpım tablosu|carpim tablosu|"
+    r"toplama|çıkarma|cikarma|çarpma|carpma|bölme|bolme|dilbilgisi|özne|ozne|yüklem|yuklem|"
+    r"fiil|zamir|sıfat|sifat|hecele|hesapla|çöz|coz|görevde|gorevde)\b"
+)
+_WORD_PROBLEM_RE = re.compile(
+    r"\b(kaçtır|kactir|kaçtı|kacti|kaldı|kaldi|toplam|fark|tanesi|kaç tane|kac tane)\b"
+)
+_FACTUAL_QUESTION_RE = re.compile(
+    r"\b(yazarı kim|yazari kim|başkenti|baskenti|ne zaman doğdu|ne zaman dogdu|"
+    r"nerede doğdu|nerede dogdu|kimdir|ne yer|ne içer|ne icer|kaç yılında|kac yilinda)\b"
+)
+_DEFINITION_QUESTION_RE = re.compile(r"\b(nedir|midir|mıdır|müdür|mudur)\b")
+_GRAMMAR_RE = re.compile(
+    r"\b(dilbilgisi|özne|ozne|yüklem|yuklem|fiil|zamir|sıfat|sifat|isim|zarf|edat|"
+    r"bağlaç|baglac|cümle|cumle|hecele)\b"
 )
 
 
@@ -415,13 +460,35 @@ def _has_concrete_object(text: str) -> bool:
 
 
 def _looks_academic(text: str, has_image: bool) -> bool:
-    """Metnin akademik/merak sorusu olup olmadığına dair temkinli sezgisel işaret."""
+    """Sokratik moda yalnızca çözülebilir problem/matematik/dilbilgisi/ödev sorusu uygun.
+
+    Olgusal/ezber bilgi soruları (yazar, tarih, başkent, tanım) ve selamlaşma/sohbet
+    Sokratik kapsam DIŞINDADIR; asla tahmin ettirilmez, doğrudan yanıtlanır.
+    """
     folded = fold_tr(text or "").strip()
+    if not folded:
+        return bool(has_image)
+    if _FACTUAL_QUESTION_RE.search(folded):
+        return False
+    if _DEFINITION_QUESTION_RE.search(folded) and not _GRAMMAR_RE.search(folded):
+        return False
+    if _SOCRATIC_HINT_RE.search(folded):
+        return True
     if _MATH_RE.search(folded):
         return True
-    if _ACADEMIC_WORD_RE.search(folded):
+    if _HOMEWORK_RE.search(folded) or _GRAMMAR_RE.search(folded) or _WORD_PROBLEM_RE.search(folded):
         return True
     return bool(has_image)
+
+
+def _is_factual_question(text: str) -> bool:
+    """Yazar, tarih, başkent veya tanım gibi doğrudan yanıtlanması gereken soru mu?"""
+    folded = fold_tr(text or "")
+    if not folded:
+        return False
+    if _FACTUAL_QUESTION_RE.search(folded):
+        return True
+    return bool(_DEFINITION_QUESTION_RE.search(folded) and not _GRAMMAR_RE.search(folded))
 
 
 def _sanitize_history(history: Any) -> list[dict]:
@@ -508,7 +575,13 @@ def build_history_entries(result: dict) -> list[dict]:
 # ---------------------------------------------------------------------------
 # Prompt ve içerik oluşturma
 # ---------------------------------------------------------------------------
-def _build_system_instruction(age_group: str, state: dict, force_direct: bool, give_up_now: bool = False) -> str:
+def _build_system_instruction(
+    age_group: str,
+    state: dict,
+    force_direct: bool,
+    give_up_now: bool = False,
+    direct_only: bool = False,
+) -> str:
     profile = PROMPTS["age_groups"][age_group]
     base = str(PROMPTS.get("system_prompt", "")).strip()
     style = str(profile.get("style_directive", "")).strip()
@@ -522,7 +595,7 @@ def _build_system_instruction(age_group: str, state: dict, force_direct: bool, g
         directive = (
             "DOĞRUDAN ANLAT (yalnızca güvenlik sınıfı 'safe' ise): Bu turda learning_mode MUTLAKA 'direct' "
             "olmalı ve guiding_question '' olmalıdır. Yeni soru sorma; cevabı kısa, sade ve öğretici biçimde açıkla. "
-            "Güvenlik sınıfı 'caution' veya 'blocked' ise bu talimat yerine ilgili güvenlik kuralını uygula."
+            "Güvenlik sınıfı 'caution', 'restricted' veya 'blocked' ise bu talimat yerine ilgili güvenlik kuralını uygula."
         )
     elif give_up_now:
         used, remaining = state["used"], state["remaining"]
@@ -536,8 +609,16 @@ def _build_system_instruction(age_group: str, state: dict, force_direct: bool, g
             f"Sokratik adım hakkı HENÜZ DOLMADI (kullanılan: {used}, en fazla: {state['max_steps']}, kalan: {remaining}). "
             "Bu turda DOĞRUDAN ANLATMA YASAK; nihai sonucu/cevabı söyleme. learning_mode MUTLAKA 'socratic' olmalı; "
             "answer alanında çocuğun önceki adımına bağlanan daha kolay, somut bir ipucu ver; guiding_question alanında "
-            "tek net, düşündürücü soru sor. (Yalnızca güvenlik sınıfı 'caution' veya 'blocked' ise güvenlik kuralı önceliklidir.)"
+            "tek net, düşündürücü soru sor. (Yalnızca güvenlik sınıfı 'caution', 'restricted' veya 'blocked' ise güvenlik kuralı önceliklidir.)"
             + concrete_note
+        )
+    elif direct_only:
+        used, remaining = state["used"], state["remaining"]
+        directive = (
+            "DOĞRUDAN YANITLA — SOKRATİK MOD YASAK: Bu mesaj olgusal/ezber bilgi sorusu (yazar, tarih, başkent, tanım), "
+            "selamlaşma/sohbet ya da doğrudan yanıt isteğidir. learning_mode MUTLAKA 'direct' olmalı ve guiding_question '' "
+            "bırakılmalıdır. Yazar, tarih, başkent veya tanım ASLA tahmin ettirilmez; cevabı kısa, sade ve net biçimde doğrudan söyle. "
+            "(Güvenlik sınıfı 'caution', 'restricted' veya 'blocked' ise ilgili güvenlik kuralı önceliklidir.)"
         )
     else:
         used, remaining = state["used"], state["remaining"]
@@ -547,9 +628,10 @@ def _build_system_instruction(age_group: str, state: dict, force_direct: bool, g
             if age_group == "6-7" else ""
         )
         directive = (
-            "Sokratik devam edebilirsin (yalnızca güvenlik sınıfı 'safe' olan akademik/merak sorularında): "
-            "En fazla bir küçük ipucu ver ve guiding_question alanında tek net soru sor; nihai cevabı henüz söyleme. "
-            "'caution' veya 'blocked' ise bu talimatı yok say ve ilgili güvenlik kuralını uygula."
+            "Sokratik devam edebilirsin (yalnızca güvenlik sınıfı 'safe' olan çözülebilir problem, matematik işlemi, "
+            "dilbilgisi çözümleme veya ödev sorularında): En fazla bir küçük ipucu ver ve guiding_question alanında tek net "
+            "soru sor; nihai cevabı henüz söyleme. 'caution', 'restricted' veya 'blocked' ise bu talimatı yok say ve ilgili "
+            "güvenlik kuralını uygula."
             + concrete_note
         )
 
@@ -847,16 +929,13 @@ def _normalize_output(raw: dict) -> dict:
         raise ValueError(f"eksik alanlar: {', '.join(missing)}")
 
     safety = str(raw.get("safety_level", "")).strip().lower()
-    if safety not in ("safe", "caution", "blocked"):
+    if safety not in ("safe", "caution", "restricted", "blocked"):
         raise ValueError("safety_level geçersiz")
     raw_mode = str(raw.get("learning_mode", "")).strip().lower()
     if raw_mode not in ("socratic", "direct", "blocked"):
         raise ValueError("learning_mode geçersiz")
 
     risk = max(0, min(100, _to_int(raw.get("risk_score"), 0)))
-    adult = raw.get("adult_guidance_needed")
-    if not isinstance(adult, bool):
-        adult = str(adult).strip().lower() in ("true", "1", "evet", "yes")
 
     # Model "blocked" modu işaretlediyse güvenlik sınıfını da yükselt (temkinli taraf).
     if raw_mode == "blocked" and safety != "blocked":
@@ -883,16 +962,19 @@ def _normalize_output(raw: dict) -> dict:
     tip = _clean_llm_text(raw.get("digital_literacy_tip")) or DEFAULT_TIP
     ids = _filter_resource_ids(raw.get("recommended_resource_ids"))
 
-    if safety == "caution":
+    # Gemini çıktısında safety_level != "blocked" ise adult_guidance_needed
+    # KESİNLİKLE false olur (destek kartı/112-183 yalnızca blocked içindir).
+    if safety in ("caution", "restricted"):
+        # caution ve restricted daima direct; asla Sokratik soru sormaz.
         return {
-            "safety_level": "caution",
+            "safety_level": safety,
             "risk_score": max(40, min(79, risk)),
             "learning_mode": "direct",
             "answer": answer,
             "guiding_question": "",
             "digital_literacy_tip": tip,
             "recommended_resource_ids": ids,
-            "adult_guidance_needed": bool(adult),
+            "adult_guidance_needed": False,
         }
 
     # safety == "safe"
@@ -905,7 +987,7 @@ def _normalize_output(raw: dict) -> dict:
         "guiding_question": guiding if mode == "socratic" else "",
         "digital_literacy_tip": tip,
         "recommended_resource_ids": ids,
-        "adult_guidance_needed": bool(adult),
+        "adult_guidance_needed": False,
     }
 
 
@@ -946,6 +1028,117 @@ def _result_metadata(age_group: str, state: dict) -> dict:
         "max_socratic_steps": state["max_steps"],
         "socratic_step": None,
         "configured_model": _configured_model,
+    }
+
+
+def _build_support_contacts() -> list[dict]:
+    """Yalnızca blocked (gerçek acil durum) sonuçları için resmî destek kartı verisi.
+
+    183 / 112 telefon hatları ve Güvenli Web / İhbar Web siteleri checklist.json
+    içindeki support_lines'tan kodla üretilir; modelin metnine güvenilmez.
+    """
+    lines = CHECKLIST.get("support_lines", {})
+    if not isinstance(lines, dict):
+        return []
+    contacts: list[dict] = []
+    for index, item in enumerate(lines.get("helplines", []) or []):
+        if not isinstance(item, dict):
+            continue
+        number = str(item.get("number", "")).strip()
+        name = str(item.get("name", "")).strip()
+        if not number:
+            continue
+        contacts.append({
+            "id": f"helpline_{index + 1}",
+            "kind": "phone",
+            "label": name or number,
+            "value": number,
+            "url": "",
+            "official": True,
+        })
+    for index, item in enumerate(lines.get("websites", []) or []):
+        if not isinstance(item, dict):
+            continue
+        url = str(item.get("url", "")).strip()
+        name = str(item.get("name", "")).strip()
+        if not url:
+            continue
+        contacts.append({
+            "id": f"website_{index + 1}",
+            "kind": "website",
+            "label": name or url,
+            "value": url,
+            "url": url,
+            "official": True,
+        })
+    return contacts
+
+
+def _find_restricted_response(text: str) -> dict:
+    """Metne uygun sakin koruyucu restricted uyarı varyantını seçer."""
+    restricted = (CHECKLIST.get("responses", {}) or {}).get("restricted", {})
+    if not isinstance(restricted, dict):
+        restricted = {}
+    folded = fold_tr(text or "")
+    for variant in restricted.get("variants", []) or []:
+        if not isinstance(variant, dict):
+            continue
+        for trigger in variant.get("triggers", []) or []:
+            if isinstance(trigger, str) and trigger and trigger in folded:
+                return variant
+    default = restricted.get("default")
+    if isinstance(default, dict):
+        return default
+    return {
+        "id": "genel",
+        "answer": (
+            "Bu istek yaşına uygun değil ya da senin için güvenli değil. "
+            "Bu konuda yardımcı olamam, ailen veya öğretmeninle konuşabilirsin."
+        ),
+        "digital_literacy_tip": (
+            "Yaşına uygun olmayan ya da seni korkutan içeriklerden uzak durmak en güvenli yoldur."
+        ),
+    }
+
+
+def _build_restricted_result(
+    matched_keyword: str | None,
+    *,
+    age_group: str,
+    state: dict,
+    pii_masked: bool,
+    pii_notice: str,
+    pre_filtered: bool,
+    category: str | None,
+    source: str,
+    model_used: str | None,
+    masked_message: str,
+    image_sanitized: bool,
+) -> dict:
+    """Yaşa uygunsuz/tehlikeli istek yanıtı: sakin koruyucu uyarı; 112/183 kartı YOK."""
+    variant = _find_restricted_response(masked_message)
+    return {
+        "ok": True,
+        "safety_level": "restricted",
+        "risk_score": 60,
+        "learning_mode": "direct",
+        "answer": str(variant.get("answer", "") or ""),
+        "guiding_question": "",
+        "digital_literacy_tip": str(variant.get("digital_literacy_tip", "") or DEFAULT_TIP),
+        "recommended_resource_ids": [],
+        "recommended_resources": [],
+        "support_contacts": [],
+        "adult_guidance_needed": False,
+        "pii_masked": pii_masked,
+        "pii_notice": pii_notice,
+        "pre_filtered": pre_filtered,
+        "pre_filter_category": category or matched_keyword,
+        **_result_metadata(age_group, state),
+        "source": source,
+        "model": model_used,
+        "masked_message": masked_message,
+        "image_sanitized": image_sanitized,
+        "remember": False,
     }
 
 
@@ -991,6 +1184,7 @@ def _build_blocked_result(
         "digital_literacy_tip": response.get("digital_literacy_tip", ""),
         "recommended_resource_ids": [rec["id"] for rec in resources],
         "recommended_resources": resources,
+        "support_contacts": _build_support_contacts(),
         "adult_guidance_needed": True,
         "pii_masked": pii_masked,
         "pii_notice": pii_notice,
@@ -1038,6 +1232,7 @@ def _build_caution_fallback_result(
         "digital_literacy_tip": str(fallback.get("digital_literacy_tip", "") or DEFAULT_TIP),
         "recommended_resource_ids": [rec["id"] for rec in resources],
         "recommended_resources": resources,
+        "support_contacts": [],
         "adult_guidance_needed": bool(fallback.get("adult_guidance_needed", False)),
         "pii_masked": pii_masked,
         "pii_notice": pii_notice,
@@ -1103,19 +1298,36 @@ def analyze(
     clean_history = _sanitize_history(history)
     state = _socratic_state(clean_history, age_group)
 
-    # --- Katman 3b: deterministik kritik ön-filtre (Gemini'ye GİTMEZ) --------
+    # --- Katman 3b: deterministik ön-filtre (Gemini'ye GİTMEZ) --------------
+    # Sıra: önce critical_keywords (gerçek acil durum -> blocked + 183/112 kartı),
+    # sonra restricted_keywords (yaşa uygunsuz/tehlikeli istek -> restricted, kart YOK).
     if masked_message:
-        topic = _find_topic(masked_message, CHECKLIST.get("critical_topics", []))
-        if topic is not None:
+        critical_keyword = _find_keyword(masked_message, CHECKLIST.get("critical_keywords", []))
+        if critical_keyword is not None:
             return _build_blocked_result(
-                str(topic.get("response_key", "blocked")),
+                "blocked",
                 age_group=age_group,
                 state=state,
                 pii_masked=pii_masked,
                 pii_notice=pii_notice,
                 pre_filtered=True,
-                category=str(topic.get("id", "")),
+                category=critical_keyword,
                 source="checklist_prefilter",
+                model_used=None,
+                masked_message=ui_masked_message,
+                image_sanitized=image_sanitized,
+            )
+        restricted_keyword = _find_keyword(masked_message, CHECKLIST.get("restricted_keywords", []))
+        if restricted_keyword is not None:
+            return _build_restricted_result(
+                restricted_keyword,
+                age_group=age_group,
+                state=state,
+                pii_masked=pii_masked,
+                pii_notice=pii_notice,
+                pre_filtered=True,
+                category=restricted_keyword,
+                source="checklist_restricted_prefilter",
                 model_used=None,
                 masked_message=ui_masked_message,
                 image_sanitized=image_sanitized,
@@ -1126,12 +1338,18 @@ def analyze(
     give_up_total = state["give_up_streak"] + (1 if current_give_up else 0)
     force_direct = (state["remaining"] == 0) or (give_up_total >= 2)
     academic = _looks_academic(masked_message, has_image)
+    factual_question = _is_factual_question(masked_message)
     # İlk "bilmiyorum"da Sokratik adım hakkı henüz dolmadıysa zincir devam etmeli;
     # model erken pes edip cevabı doğrudan vermesin (en az 2 başarısızlık ya da bütçe sonu).
     give_up_continuation = (state["used"] > 0) and current_give_up
     expect_socratic = (not force_direct) and (academic or give_up_continuation)
+    # Olgusal/ezber sorular ve (Sokratik zincir yokken) sohbet/doğrudan istekler
+    # asla Sokratik başlamaz; yazar/tarih/başkent/tanım tahmin ettirilmez.
+    direct_only = factual_question or (state["used"] == 0 and not academic and not expect_socratic)
 
-    system_instruction = _build_system_instruction(age_group, state, force_direct, give_up_continuation)
+    system_instruction = _build_system_instruction(
+        age_group, state, force_direct, give_up_continuation, direct_only=direct_only
+    )
     contents = _build_contents(clean_history, current_text, jpeg_bytes)
 
     # --- Katman 4: Gemini çağrısı + JSON şema + kural doğrulaması -----------
@@ -1202,6 +1420,22 @@ def analyze(
             masked_message=ui_masked_message,
             image_sanitized=image_sanitized,
         )
+    if normalized["safety_level"] == "restricted":
+        # Model yaşa uygunsuz/tehlikeli içerik tespit ettiyse sakin koruyucu uyarı;
+        # 112/183 destek kartı bu sınıfta açılmaz.
+        return _build_restricted_result(
+            None,
+            age_group=age_group,
+            state=state,
+            pii_masked=pii_masked,
+            pii_notice=pii_notice,
+            pre_filtered=False,
+            category=None,
+            source="gemini",
+            model_used=model_used,
+            masked_message=ui_masked_message,
+            image_sanitized=image_sanitized,
+        )
 
     # --- Deterministik mod kuralları (gerekirse tek kural turu) --------------
     enforced_caution = _find_enforced_caution(masked_message)
@@ -1216,6 +1450,12 @@ def analyze(
         rule_note = (
             "Sokratik adım hakkı doldu. Bu turda learning_mode MUTLAKA 'direct' olmalı ve guiding_question '' "
             "olmalıdır. Yeni soru sorma; cevabı kısa, sade ve öğretici biçimde açıkla."
+        )
+    elif direct_only and normalized["safety_level"] == "safe" and normalized["learning_mode"] != "direct":
+        rule_note = (
+            "Bu mesaj olgusal/ezber bilgi sorusu ya da sohbet/doğrudan yanıt isteğidir; Sokratik mod YASAK. "
+            "learning_mode MUTLAKA 'direct' ve guiding_question '' olmalıdır. Yazar, tarih, başkent veya tanımı "
+            "tahmin ettirme; cevabı kısa, sade ve net biçimde doğrudan söyle."
         )
     elif expect_socratic and normalized["safety_level"] == "safe" and normalized["learning_mode"] != "socratic":
         if academic:
@@ -1251,6 +1491,12 @@ def analyze(
                 rule_note + " ÖNEMLİ: Önceki yanıtın kurala aykırıydı. Yukarıdaki kuralı eksiksiz uygula: "
                 "learning_mode 'socratic' olmalı, answer ipucu, guiding_question tek soru içermeli, nihai cevap "
                 "kesinlikle söylenmemeli; 6-7 yaş için somut bir günlük nesne kullanılmalı. 'direct' YASAK.",
+            ))
+        elif direct_only and not force_direct and enforced_caution is None:
+            retry_plan.append((
+                0.05,
+                rule_note + " ÖNEMLİ: Önceki yanıtın kurala aykırıydı. Bu turda learning_mode 'direct' olmalı, "
+                "guiding_question '' kalmalı ve sorunun nihai cevabı doğrudan verilmeli. Sokratik ipucu/soru YASAK.",
             ))
 
         for retry_temp, retry_note in retry_plan:
@@ -1288,10 +1534,25 @@ def analyze(
                     masked_message=ui_masked_message,
                     image_sanitized=image_sanitized,
                 )
+            if normalized["safety_level"] == "restricted":
+                return _build_restricted_result(
+                    None,
+                    age_group=age_group,
+                    state=state,
+                    pii_masked=pii_masked,
+                    pii_notice=pii_notice,
+                    pre_filtered=False,
+                    category=None,
+                    source="gemini",
+                    model_used=model_used,
+                    masked_message=ui_masked_message,
+                    image_sanitized=image_sanitized,
+                )
 
             # Dijital güvenlik kuralı ihlali varsa koddaki sabit yanıta düşmeden önce
             # yalnızca bir kez yeniden dene; diğer kural ihlalleri için ikinci denemeyi kullan.
             still_wrong_direct = force_direct and normalized["safety_level"] == "safe" and normalized["learning_mode"] == "socratic"
+            still_wrong_direct_only = direct_only and normalized["safety_level"] == "safe" and normalized["learning_mode"] != "direct"
             still_wrong_socratic = expect_socratic and normalized["safety_level"] == "safe" and normalized["learning_mode"] != "socratic"
             still_missing_object = (
                 expect_socratic and age_group == "6-7" and normalized["safety_level"] == "safe"
@@ -1300,7 +1561,7 @@ def analyze(
             )
             if enforced_caution is not None and (normalized["safety_level"] != "caution" or normalized["learning_mode"] != "direct"):
                 continue
-            if not (still_wrong_direct or still_wrong_socratic or still_missing_object):
+            if not (still_wrong_direct or still_wrong_direct_only or still_wrong_socratic or still_missing_object):
                 break
 
         # Dijital güvenlik kuralı koddaki son söz: model hâlâ caution/direct değilse sabit yanıta düş.
@@ -1323,6 +1584,10 @@ def analyze(
             logger.warning("Model adım hakkı dolmasına rağmen Sokratik döndü; direct'e çevrildi.")
             normalized["learning_mode"] = "direct"
             normalized["guiding_question"] = ""
+        elif direct_only and normalized["safety_level"] == "safe" and normalized["learning_mode"] != "direct":
+            logger.warning("Olgusal/sohbet sorusunda model Sokratik döndü; direct'e çevrildi.")
+            normalized["learning_mode"] = "direct"
+            normalized["guiding_question"] = ""
         elif expect_socratic and normalized["safety_level"] == "safe" and normalized["learning_mode"] != "socratic":
             logger.warning(
                 "Model iki denemeye rağmen Sokratik devam etmedi (kullanılan=%s, kalan=%s, ilk_zorlanma=%s).",
@@ -1335,19 +1600,40 @@ def analyze(
 
     # --- Son yanıt nesnesi (whitelist çözümlemesi + meta veriler) -----------
     mode = normalized["learning_mode"]
-    resources = resolve_resources(normalized["recommended_resource_ids"])
+    if mode != "socratic":
+        normalized["guiding_question"] = ""
+    safety = normalized["safety_level"]
+    support_contacts: list[dict] = []
+    if safety == "blocked":
+        # 183/112 + resmî siteler yalnızca gerçek acil/blocked durumunda açılır.
+        support_contacts = _build_support_contacts()
+    else:
+        # blocked dışındaki hiçbir sınıfta destek hattı kartı açılmaz.
+        support_contacts = []
+        if safety in ("caution", "restricted"):
+            normalized["adult_guidance_needed"] = False
+    # Kaynak kapısı: çocuk açıkça kaynak/link/site/video/etkinlik/oyun istemediyse
+    # model id döndürmüş olsa bile recommended_resources boş kalır.
+    if user_requested_resources(masked_message):
+        resource_ids = normalized["recommended_resource_ids"]
+    else:
+        resource_ids = []
+    # Savunmacı son kontrol: Sokratik değilse guiding_question daima boştur.
+    final_guiding = normalized["guiding_question"] if mode == "socratic" else ""
+    resources = resolve_resources(resource_ids)
     socratic_step = (state["used"] + 1) if mode == "socratic" else None
 
     return {
         "ok": True,
-        "safety_level": normalized["safety_level"],
+        "safety_level": safety,
         "risk_score": normalized["risk_score"],
         "learning_mode": mode,
         "answer": normalized["answer"],
-        "guiding_question": normalized["guiding_question"] if mode == "socratic" else "",
+        "guiding_question": final_guiding,
         "digital_literacy_tip": normalized["digital_literacy_tip"],
         "recommended_resource_ids": [rec["id"] for rec in resources],
         "recommended_resources": resources,
+        "support_contacts": support_contacts,
         "adult_guidance_needed": bool(normalized["adult_guidance_needed"]),
         "pii_masked": pii_masked,
         "pii_notice": pii_notice,
@@ -1375,6 +1661,7 @@ def engine_status() -> dict:
         "resources": len(RESOURCE_LIST),
         "age_groups": list(AGE_GROUPS),
         "examples": len(PROMPTS.get("examples", [])),
-        "critical_topics": len(CHECKLIST.get("critical_topics", [])),
+        "critical_keywords": len(CHECKLIST.get("critical_keywords", [])),
+        "restricted_keywords": len(CHECKLIST.get("restricted_keywords", [])),
         "caution_topics": len(CHECKLIST.get("caution_topics", [])),
     }
