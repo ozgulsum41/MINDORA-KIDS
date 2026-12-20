@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MINDORA-KIDS: 6-10 yaş çocuklar için 4 katmanlı güvenlik ve KVKK korumalı, Sokratik öğrenme odaklı yapay zeka eğitim asistanı.">
+  <title>MINDORA-KIDS — Güvenli Öğrenme Arkadaşı</title>
+  <style>
+    :root {
+      --bg1: #eef5ff; --bg2: #f7f1ff; --bg3: #ecfbf5;
+      --ink: #1e2440; --ink2: #4b5578; --ink3: #6b7a99;
+      --line: #d9e2f4; --card: #ffffff;
+      --indigo: #4f46e5; --indigo-d: #3b32c4; --indigo-s: #eef0ff;
+      --teal: #0f766e; --teal-s: #e2f7f2;
+      --amber: #a85708; --amber-s: #fff3dd;
+      --rose: #be123c; --rose-s: #ffe8ee;
+      --green: #157347; --green-s: #e3f7ea;
+      --sky: #0369a1; --sky-s: #e5f3ff;
+      --shadow: 0 10px 30px rgba(40, 52, 120, 0.10);
+      --shadow-lg: 0 24px 60px rgba(36, 46, 104, 0.22);
+      --r: 20px; --rs: 13px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; font-family: var(--font); color: var(--ink);
+      line-height: 1.55; -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(1000px 560px at 6% -8%, #dbe9ff 0%, transparent 60%),
+        radial-gradient(860px 500px at 100% 0%, #efe0ff 0%, transparent 58%),
+        radial-gradient(860px 600px at 50% 110%, #d5f6ec 0%, transparent 62%),
+        linear-gradient(160deg, var(--bg1), var(--bg2) 50%, var(--bg3));
+      background-attachment: fixed;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    :focus-visible { outline: 3px solid #7c8cff; outline-offset: 2px; border-radius: 8px; }
+    a { color: var(--indigo-d); }
+    h1, h2, h3, p { margin: 0; }
+
+    /* ---------- Üst çubuk ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px); background: rgba(255,255,255,.78);
+      border-bottom: 1px solid rgba(215, 224, 245, .9);
+    }
+    .topbar-in {
+      max-width: 1080px; margin: 0 auto; padding: 12px 18px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; min-width: 0; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 14px; flex: none;
+      background: linear-gradient(140deg, #5b5bf0, #37b7c9);
+      color: #fff; display: grid; place-items: center; font-size: 22px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, .35);
+    }
+    .brand h1 { font-size: 1.12rem; letter-spacing: -.01em; line-height: 1.2; }
+    .brand h1 span { color: var(--indigo); }
+    .brand small { display: block; color: var(--ink3); font-size: .74rem; font-weight: 500; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+      background: var(--indigo-s); color: var(--indigo-d); white-space: nowrap;
+    }
+    .pill.teal { background: var(--teal-s); color: var(--teal); }
+    .btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: 9px 15px; border-radius: 12px; font-weight: 700; font-size: .9rem;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(40,52,120,.12); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--indigo), #6d5ef5); color: #fff; border-color: transparent;
+      box-shadow: 0 8px 20px rgba(79,70,229,.30);
+    }
+    .btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--indigo-d), #5a4bea); }
+    .btn.ghost { background: transparent; }
+    .btn.danger { color: var(--rose); border-color: #f6c9d5; background: #fff7f9; }
+    .btn.sm { padding: 6px 11px; font-size: .8rem; border-radius: 10px; }
+
+    /* ---------- Yerleşim ---------- */
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 18px 40px; display: grid; gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap;
+      background:
+        radial-gradient(500px 200px at 100% 0%, #e6f0ff 0%, transparent 70%),
+        #fff;
+    }
+    .hero-text { flex: 1 1 420px; display: grid; gap: 6px; }
+    .hero-text h2 { font-size: 1.28rem; letter-spacing: -.01em; }
+    .hero-text p { color: var(--ink2); font-size: .93rem; }
+    .age-box { display: grid; gap: 7px; }
+    .age-box > span { font-size: .78rem; font-weight: 700; color: var(--ink3); text-transform: uppercase; letter-spacing: .04em; }
+    .seg { display: inline-flex; background: #eef2fb; border-radius: 14px; padding: 4px; gap: 4px; border: 1px solid var(--line); }
+    .seg button {
+      border: 0; background: transparent; padding: 8px 16px; border-radius: 10px;
+      font-weight: 800; font-size: .9rem; color: var(--ink2);
+    }
+    .seg button[aria-pressed="true"] { background: #fff; color: var(--indigo-d); box-shadow: 0 2px 8px rgba(40,52,120,.14); }
+    .age-note { font-size: .78rem; color: var(--ink3); max-width: 240px; }
+
+    /* Güvenlik şeritleri */
+    .strip {
+      display: flex; gap: 10px; align-items: flex-start; padding: 11px 15px; border-radius: 15px;
+      font-size: .86rem; border: 1px solid transparent;
+    }
+    .strip.privacy { background: var(--teal-s); border-color: #bfeadf; color: #0d5c55; }
+    .strip.socratic { background: var(--indigo-s); border-color: #d6d9ff; color: #3832a8; }
+    .strip .ico { font-size: 1.05rem; line-height: 1.3; }
+    .strip strong { font-weight: 800; }
+    .strip code { background: rgba(255,255,255,.7); padding: 1px 6px; border-radius: 6px; font-size: .82em; }
+
+    /* ---------- Sohbet ---------- */
+    .chat { display: flex; flex-direction: column; min-height: 460px; overflow: hidden; }
+    .chat-head {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 13px 18px; border-bottom: 1px solid var(--line); background: #fbfcff;
+    }
+    .chat-head h3 { font-size: 1rem; margin-right: auto; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #18a05a; box-shadow: 0 0 0 4px rgba(24,160,90,.16); }
+    .messages { flex: 1; padding: 18px; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; max-height: 62vh; min-height: 280px; }
+    .empty { margin: auto; text-align: center; color: var(--ink3); max-width: 430px; padding: 20px 10px; }
+    .empty .big { font-size: 2.2rem; margin-bottom: 6px; }
+    .empty strong { color: var(--ink2); }
+    .msg { display: flex; gap: 10px; align-items: flex-start; animation: rise .2s ease-out; }
+    .msg.user { flex-direction: row-reverse; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 12px; flex: none; display: grid; place-items: center;
+      font-size: 18px; background: var(--indigo-s); border: 1px solid #d9dcff;
+    }
+    .msg.user .avatar { background: #e8f7f0; border-color: #c5ebd9; }
+    .bubble-wrap { max-width: min(84%, 720px); display: grid; gap: 8px; }
+    .msg.user .bubble-wrap { justify-items: end; }
+    .bubble {
+      padding: 11px 15px; border-radius: 17px; white-space: pre-wrap; overflow-wrap: anywhere;
+      background: #fff; border: 1px solid var(--line); font-size: .95rem;
+    }
+    .msg.user .bubble { background: linear-gradient(135deg, #4f46e5, #6a5cf4); color: #fff; border-color: transparent; border-bottom-right-radius: 6px; }
+    .msg.bot .bubble { border-bottom-left-radius: 6px; }
+    .msg.error .bubble { background: var(--rose-s); border-color: #f6c9d5; color: #8a1030; }
+    .masked-note { font-size: .74rem; color: var(--teal); background: var(--teal-s); border: 1px solid #bfeadf; padding: 4px 9px; border-radius: 9px; overflow-wrap: anywhere; }
+    .typing { display: inline-flex; gap: 5px; align-items: center; padding: 4px 2px; }
+    .typing i { width: 7px; height: 7px; border-radius: 50%; background: #8189d8; animation: blink 1s infinite ease-in-out; }
+    .typing i:nth-child(2) { animation-delay: .15s; }
+    .typing i:nth-child(3) { animation-delay: .3s; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+      font-size: .72rem; font-weight: 800; letter-spacing: .01em; border: 1px solid transparent;
+    }
+    .badge.safe { background: var(--green-s); color: var(--green); border-color: #bfe6cf; }
+    .badge.caution { background: var(--amber-s); color: var(--amber); border-color: #f3d7a6; }
+    .badge.blocked { background: var(--rose-s); color: var(--rose); border-color: #f6c9d5; }
+    .badge.socratic { background: var(--indigo-s); color: var(--indigo-d); border-color: #d6d9ff; }
+    .badge.direct { background: var(--sky-s); color: var(--sky); border-color: #bfe0f7; }
+    .badge.mode-blocked { background: #f3e8ff; color: #6b21a8; border-color: #e2d0f8; }
+    .badge.soft { background: #f1f4fb; color: var(--ink2); border-color: var(--line); }
+    .answer-card { padding: 14px 16px; display: grid; gap: 11px; }
+    .answer-main { font-size: .97rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .guide {
+      background: linear-gradient(135deg, #f1f2ff, #eef8ff); border: 1px solid #d3d7ff;
+      border-radius: 14px; padding: 11px 13px; display: grid; gap: 3px;
+    }
+    .guide .lbl { font-size: .72rem; font-weight: 800; color: var(--indigo-d); text-transform: uppercase; letter-spacing: .05em; }
+    .guide .q { font-size: .98rem; font-weight: 700; color: #2a2670; }
+    .tip {
+      display: flex; gap: 8px; align-items: flex-start; font-size: .85rem; color: var(--ink2);
+      background: #f7f9fe; border: 1px dashed #cfd8ee; border-radius: 12px; padding: 9px 11px;
+    }
+    .notice {
+      display: flex; gap: 9px; align-items: flex-start; padding: 10px 12px; border-radius: 12px;
+      font-size: .86rem; border: 1px solid transparent;
+    }
+    .notice.privacy { background: var(--teal-s); border-color: #bfeadf; color: #0d5c55; }
+    .notice.adult { background: var(--amber-s); border-color: #f3d7a6; color: #7c4306; }
+    .notice.block { background: var(--rose-s); border-color: #f6c9d5; color: #8a1030; }
+    .notice.info { background: var(--indigo-s); border-color: #d6d9ff; color: #3832a8; }
+    .notice b { font-weight: 800; }
+    .notice a { color: inherit; font-weight: 800; text-decoration: underline; word-break: break-word; }
+    .resources { display: grid; gap: 8px; }
+    .res {
+      display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 13px;
+      border: 1px solid var(--line); background: #fcfdff; text-decoration: none; color: inherit;
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .res:hover { transform: translateY(-1px); border-color: #b9c4f5; box-shadow: 0 6px 18px rgba(40,52,120,.10); }
+    .res .rino { font-size: 18px; line-height: 1.3; }
+    .res .rtitle { font-weight: 800; font-size: .88rem; color: var(--indigo-d); }
+    .res .rdesc { font-size: .78rem; color: var(--ink2); }
+    .res .rurl { font-size: .72rem; color: var(--ink3); word-break: break-all; }
+    .res .rofficial { font-size: .68rem; font-weight: 800; color: var(--green); background: var(--green-s); padding: 2px 7px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+    .meta-line { font-size: .7rem; color: var(--ink3); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+
+    /* ---------- Giriş alanı ---------- */
+    .composer { border-top: 1px solid var(--line); background: #fbfcff; padding: 12px 16px 14px; display: grid; gap: 10px; }
+    .composer-row { display: flex; gap: 9px; align-items: flex-end; }
+    .composer textarea {
+      flex: 1; resize: vertical; min-height: 48px; max-height: 150px; padding: 11px 13px;
+      border-radius: 14px; border: 1.5px solid #cdd7ee; background: #fff; font-size: .95rem; line-height: 1.45;
+    }
+    .composer textarea:focus { border-color: #8b91f3; outline: none; box-shadow: 0 0 0 4px rgba(99,102,241,.14); }
+    .icon-btn {
+      width: 46px; height: 46px; flex: none; border-radius: 13px; border: 1.5px solid #cdd7ee; background: #fff;
+      font-size: 19px; display: grid; place-items: center;
+    }
+    .icon-btn:hover:not(:disabled) { border-color: #8b91f3; background: var(--indigo-s); }
+    .send-btn { height: 46px; padding: 0 18px; border-radius: 13px; }
+    .photo-chip {
+      display: flex; align-items: center; gap: 8px; font-size: .82rem; background: var(--sky-s);
+      border: 1px solid #bfe0f7; color: #0c4f79; padding: 6px 10px; border-radius: 11px; width: fit-content; max-width: 100%;
+    }
+    .photo-chip button { border: 0; background: transparent; color: inherit; font-weight: 800; padding: 0 2px; }
+    .composer-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .76rem; color: var(--ink3); }
+    .quick { display: grid; gap: 8px; }
+    .quick-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .quick-head span { font-size: .78rem; font-weight: 800; color: var(--ink3); text-transform: uppercase; letter-spacing: .04em; }
+    .quick-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 12px;
+      font-size: .8rem; font-weight: 700; color: var(--ink2); display: inline-flex; gap: 6px; align-items: center;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    .chip:hover:not(:disabled) { transform: translateY(-1px); border-color: #aab5f0; background: #f6f7ff; color: var(--indigo-d); }
+    .chip b { color: var(--indigo-d); }
+
+    /* ---------- Katmanlar kartları ---------- */
+    .layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .layer { padding: 14px 15px; display: grid; gap: 5px; align-content: start; }
+    .layer .n { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; font-size: .82rem; background: var(--indigo-s); color: var(--indigo-d); }
+    .layer h4 { margin: 4px 0 0; font-size: .92rem; }
+    .layer p { font-size: .82rem; color: var(--ink2); }
+    .foot { text-align: center; font-size: .78rem; color: var(--ink3); padding: 4px 10px 0; line-height: 1.6; }
+
+    /* ---------- Veli kapısı / kalıcı katman ---------- */
+    .overlay {
+      position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 18px;
+      background: rgba(24, 30, 68, .55); backdrop-filter: blur(6px); overflow-y: auto;
+    }
+    .sheet {
+      width: min(620px, 100%); background: #fff; border-radius: 24px; box-shadow: var(--shadow-lg);
+      border: 1px solid #e3e9fb; overflow: hidden; margin: auto;
+      animation: pop .22s ease-out;
+    }
+    .sheet-head {
+      padding: 20px 22px 16px; color: #fff; display: flex; gap: 12px; align-items: flex-start;
+      background:
+        radial-gradient(380px 180px at 100% 0%, rgba(255,255,255,.22) 0%, transparent 70%),
+        linear-gradient(135deg, #4338ca, #5b53e8 55%, #2a9dbf);
+    }
+    .sheet-head .shield { font-size: 30px; line-height: 1; }
+    .sheet-head h2 { font-size: 1.2rem; letter-spacing: -.01em; }
+    .sheet-head p { font-size: .86rem; opacity: .92; margin-top: 3px; }
+    .sheet-body { padding: 18px 22px 22px; display: grid; gap: 14px; }
+    .lead { font-size: .92rem; color: var(--ink2); }
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: .84rem; font-weight: 800; color: var(--ink); }
+    .field .hint { font-size: .76rem; color: var(--ink3); font-weight: 500; }
+    .field input[type="text"], .field input[type="tel"] {
+      width: 100%; padding: 11px 13px; border-radius: 13px; border: 1.5px solid #cdd7ee;
+      font-size: 1rem; letter-spacing: .06em; background: #fff;
+    }
+    .field input:focus { border-color: #8b91f3; outline: none; box-shadow: 0 0 0 4px rgba(99,102,241,.14); }
+    .check {
+      display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-radius: 13px;
+      border: 1.5px solid var(--line); background: #fbfcff; font-size: .86rem; cursor: pointer;
+    }
+    .check input { width: 19px; height: 19px; margin-top: 1px; accent-color: var(--indigo); flex: none; cursor: pointer; }
+    .check b { font-weight: 800; }
+    .check small { display: block; color: var(--ink3); font-size: .76rem; margin-top: 2px; }
+    .kvkk-box {
+      border: 1px solid var(--line); border-radius: 14px; background: #f8faff; padding: 12px 14px;
+      font-size: .82rem; color: var(--ink2); max-height: 190px; overflow-y: auto;
+    }
+    .kvkk-box h4 { margin: 0 0 5px; font-size: .86rem; color: var(--ink); }
+    .kvkk-box ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+    .gate-error {
+      display: none; background: var(--rose-s); border: 1px solid #f6c9d5; color: #8a1030;
+      padding: 10px 12px; border-radius: 12px; font-size: .85rem; font-weight: 600;
+    }
+    .gate-error.show { display: block; }
+    .sheet-actions { display: flex; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+    .gate-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .divider { height: 1px; background: var(--line); border: 0; margin: 2px 0; }
+    .modal-note { font-size: .78rem; color: var(--ink3); }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; background: #fbfcff; }
+    .switch-row .t { font-size: .88rem; font-weight: 800; }
+    .switch-row .d { font-size: .77rem; color: var(--ink3); }
+    .switch { position: relative; width: 48px; height: 27px; flex: none; }
+    .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .switch span { position: absolute; inset: 0; border-radius: 999px; background: #cfd7ea; transition: background .15s ease; pointer-events: none; }
+    .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: transform .15s ease; }
+    .switch input:checked + span { background: var(--indigo); }
+    .switch input:checked + span::after { transform: translateX(21px); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .locked .messages, .locked .composer { pointer-events: none; filter: grayscale(.35) opacity(.62); }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+    @media (max-width: 640px) {
+      .topbar-in { padding: 10px 12px; }
+      .brand small { display: none; }
+      .wrap { padding: 12px 12px 28px; }
+      .hero { padding: 15px; }
+      .messages { padding: 13px 11px; max-height: none; }
+      .bubble-wrap { max-width: 92%; }
+      .composer { padding: 10px 11px 12px; }
+      .send-btn { padding: 0 13px; }
+      .send-btn .lbl { display: none; }
+      .sheet-head, .sheet-body { padding-left: 16px; padding-right: 16px; }
+      .avatar { width: 31px; height: 31px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🛡️</div>
+      <div>
+        <h1>MINDORA<span>-KIDS</span></h1>
+        <small>6–10 yaş için güvenli öğrenme arkadaşı</small>
+      </div>
+    </div>
+    <span class="pill teal" title="Sürdürülebilir Kalkınma Amaçları">🌍 SKA 4.4.1 · 4.a</span>
+    <button type="button" class="btn" id="settingsBtn">⚙️ Veli Ayarları</button>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <section class="card hero" aria-labelledby="heroTitle">
+    <div class="hero-text">
+      <h2 id="heroTitle">Merhaba! Ben MINDORA-KIDS 👋</h2>
+      <p>Sorularını birlikte düşünerek öğrenelim. Ben cevabı hemen söylemem; sana küçük bir ipucu ve düşündürücü bir soru veririm. Takıldığında ise yanında güvendiğin bir yetişkin olmalı.</p>
+    </div>
+    <div class="age-box">
+      <span id="ageLabel">Yaş grubun</span>
+      <div class="seg" role="group" aria-labelledby="ageLabel">
+        <button type="button" data-age="6-7" aria-pressed="false">6–7 yaş</button>
+        <button type="button" data-age="8-10" aria-pressed="true">8–10 yaş</button>
+      </div>
+      <p class="age-note" id="ageNote">8–10 yaş: en fazla 3 Sokratik adım, sonra kısa açıklama.</p>
+    </div>
+  </section>
+
+  <div class="strip privacy" role="note">
+    <span class="ico" aria-hidden="true">🔒</span>
+    <span><strong>Gizlilik koruması açık:</strong> Telefon numarası, e-posta ve T.C. kimlik numarası gibi kişisel bilgiler yapay zekaya gitmeden <em>önce</em> otomatik maskelenir: <code>[GİZLİ_TELEFON]</code>, <code>[GİZLİ_EPOSTA]</code>, <code>[GİZLİ_TC]</code>. Yine de internette kişisel bilgilerini kimseyle paylaşma.</span>
+  </div>
+
+  <div class="strip socratic" role="note">
+    <span class="ico" aria-hidden="true">💡</span>
+    <span><strong>Nasıl çalışırım?</strong> Güvenli ders ve merak sorularında <strong>Sokratik</strong> moddayım: ipucu + tek bir düşündürücü soru sorarım. 6–7 yaşta en fazla 2, 8–10 yaşta en fazla 3 adım; iki kez zorlanırsan ya da “bilmiyorum” dersen cevabı kısa ve sade biçimde doğrudan anlatırım. Güvenlik konularında ise her zaman net ve doğrudan tavsiye veririm.</span>
+  </div>
+
+  <section class="card chat" id="chatCard" aria-labelledby="chatTitle">
+    <div class="chat-head">
+      <h3 id="chatTitle"><span class="dot" aria-hidden="true"></span> Güvenli Sohbet</h3>
+      <button type="button" class="btn sm ghost" id="clearBtn">🧹 Sohbeti Temizle</button>
+    </div>
+    <div class="messages" id="messages" aria-live="polite" aria-atomic="false" tabindex="0">
+      <div class="empty" id="emptyState">
+        <div class="big" aria-hidden="true">🌟</div>
+        <p><strong>Hadi başlayalım!</strong><br>Aşağıya bir soru yazabilir ya da hazır örneklerden birine dokunabilirsin.</p>
+      </div>
+    </div>
+    <div class="composer">
+      <div class="photo-chip" id="photoChip" hidden>
+        <span aria-hidden="true">🖼️</span>
+        <span id="photoName">fotoğraf.jpg</span>
+        <button type="button" id="photoRemove" aria-label="Seçilen fotoğrafı kaldır">✕</button>
+      </div>
+      <div class="composer-row">
+        <button type="button" class="icon-btn" id="photoBtn" title="Fotoğraf ekle (veli izni gerekir)" aria-label="Fotoğraf ekle">📷</button>
+        <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden>
+        <label for="msgInput" class="sr-only">Sorunu yaz</label>
+        <textarea id="msgInput" rows="1" maxlength="2000" placeholder="Sorunu buraya yaz... (örnek: 7 × 8 kaç eder?)" autocomplete="off"></textarea>
+        <button type="button" class="btn primary send-btn" id="sendBtn">Gönder <span class="lbl">➤</span></button>
+      </div>
+      <div class="composer-foot">
+        <span id="charCount">0 / 2000</span>
+        <span>Yalnızca JPEG, PNG, WEBP · en fazla 5 MB · fotoğrafın EXIF/GPS bilgisi silinir, diske kaydedilmez.</span>
+      </div>
+      <div class="quick">
+        <div class="quick-head"><span>Hızlı örnekler</span><small id="photoModeNote">Fotoğraf izni kapalı — Veli Ayarları'ndan açılabilir.</small></div>
+        <div class="quick-list" id="quickList">
+          <button type="button" class="chip" data-demo="1"><b>1</b> 🎮 Dijital güvenlik: şifre</button>
+          <button type="button" class="chip" data-demo="2"><b>2</b> ✖️ 7 × 8 kaç eder?</button>
+          <button type="button" class="chip" data-demo="3"><b>3</b> 🕵️ PII maskeleme testi</button>
+          <button type="button" class="chip" data-demo="4"><b>4</b> 🛡️ Hassas konu kalkanı</button>
+          <button type="button" class="chip" data-demo="5"><b>5</b> 🌤️ Merak sorusu</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="layers" aria-label="Dört katmanlı güvenlik mimarisi">
+    <article class="card layer"><span class="n">1</span><h4>Veli Onay Kapısı</h4><p>18+ doğum yılı doğrulaması, KVKK özeti ve zorunlu onay. Doğum yılı sunucuya gönderilmez, yalnızca bayraklar oturumda tutulur.</p></article>
+    <article class="card layer"><span class="n">2</span><h4>PII Maskeleme</h4><p>Telefon, e-posta ve T.C. kimlik numarası model çağrısından ve geçmişten önce maskelenir. Geçmişte yalnızca maskelenmiş metin bulunur.</p></article>
+    <article class="card layer"><span class="n">3</span><h4>Kritik Ön-Filtre + Fotoğraf</h4><p>Tehlike içeren kritik konular deterministik listeyle yakalanır; model çağrılmaz, güvenilir yetişkin ve resmi hatlar (183, 112) gösterilir. Fotoğraflar bellek içinde EXIF/GPS'siz yeniden kodlanır.</p></article>
+    <article class="card layer"><span class="n">4</span><h4>Şema + Kaynak Whitelist</h4><p>Model yalnızca belirlenen JSON şemasında yanıt verir. Kaynaklar yalnızca doğrulanmış katalogdan seçilir; modelin ürettiği hiçbir bağlantı gösterilmez.</p></article>
+  </section>
+
+  <p class="foot">MINDORA-KIDS teşhis koymaz, psikolojik danışmanlık, hukuki veya tıbbi tavsiye vermez. Acil bir durumda hemen güvendiğin bir yetişkine haber ver. <br>🌍 SKA 4 — Hedef 4.4 (Gösterge 4.4.1) ve Hedef 4.a odaklıdır.</p>
+</main>
+<!-- KATMAN 1: Veli Onay Kapısı -->
+<div class="overlay" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="shield" aria-hidden="true">🛡️</div>
+      <div>
+        <h2 id="gateTitle">Veli Onay Kapısı</h2>
+        <p>MINDORA-KIDS’e erişmek için önce bir yetişkinin kapıyı açması gerekir. Bu adım 6–10 yaş çocukların güvenliği için tasarlanmıştır.</p>
+      </div>
+    </div>
+    <form class="sheet-body" id="gateForm" novalidate>
+      <div class="gate-badges">
+        <span class="badge safe">🔒 4 katmanlı koruma</span>
+        <span class="badge socratic">💡 Sokratik öğrenme</span>
+        <span class="badge soft">🌍 SKA 4.4.1 · 4.a</span>
+      </div>
+      <p class="lead">Bu kapıyı geçmek için <strong>veli veya öğretmen</strong> olarak 18 yaşından büyük olduğunu doğrula ve aşağıdaki KVKK özetini onayla.</p>
+
+      <div class="field">
+        <label for="birthYear">Velinin doğum yılı (4 hane)</label>
+        <input type="text" id="birthYear" name="birthYear" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Örn. 1988" autocomplete="off" aria-describedby="birthHint">
+        <span class="hint" id="birthHint">Bu bilgi yalnızca tarayıcında, 18+ kontrolü için kullanılır; sunucuya gönderilmez ve hiçbir yerde saklanmaz.</span>
+      </div>
+
+      <div class="kvkk-box" tabindex="0" aria-label="KVKK Aydınlatma Özeti">
+        <h4>📋 KVKK Aydınlatma Özeti</h4>
+        <ul>
+          <li><strong>İşlenen veriler:</strong> Çocuğun yazdığı soru metni (maskelenmiş haliyle), seçilen yaş grubu (6–7 / 8–10) ve yalnızca izin verilirse fotoğraf.</li>
+          <li><strong>Maskeleme:</strong> Telefon numarası, e-posta ve T.C. kimlik numarası yapay zekaya gitmeden önce otomatik maskelenir.</li>
+          <li><strong>Aktarım:</strong> Maskelenmiş metin ve izinli fotoğraf yalnızca yanıt üretmek için Google Gemini API’sine gönderilir.</li>
+          <li><strong>Saklama:</strong> Sunucuda disk veritabanı yoktur; geçmiş yalnızca bellekte, oturum başına en fazla son 6 maskelenmiş mesajdır. Fotoğraf diske veya geçmişe yazılmaz, EXIF/GPS bilgisi silinir.</li>
+          <li><strong>Tarayıcı:</strong> Doğum yılı kaydedilmez. Yalnızca onay bayrakları sekme kapanınca silinen <code>sessionStorage</code>’da tutulur.</li>
+          <li><strong>Haklarınız:</strong> KVKK m. 11 kapsamında bilgi, erişim, düzeltme ve silme. “Sohbeti Temizle” ile oturum geçmişi anında silinir.</li>
+        </ul>
+      </div>
+
+      <label class="check" for="kvkkCheck">
+        <input type="checkbox" id="kvkkCheck" name="kvkk_accepted">
+        <span><b>KVKK Aydınlatma Özetini okudum ve onaylıyorum. (Zorunlu)</b><small>Onaylamadan sohbet başlatılamaz.</small></span>
+      </label>
+      <label class="check" for="photoCheck">
+        <input type="checkbox" id="photoCheck" name="photo_consent">
+        <span><b>Fotoğraf yükleme izni veriyorum. (İsteğe bağlı)</b><small>Varsayılan olarak kapalıdır. Açılmazsa çocuk fotoğraf yükleyemez; sorular metinle çalışmaya devam eder.</small></span>
+      </label>
+
+      <div class="gate-error" id="gateError" role="alert"></div>
+
+      <div class="sheet-actions">
+        <button type="submit" class="btn primary" id="gateSubmit">🔓 Onayla ve Başla</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Veli Ayarları (yeniden doğrulamalı) -->
+<div class="overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="shield" aria-hidden="true">⚙️</div>
+      <div>
+        <h2 id="settingsTitle">Veli Ayarları</h2>
+        <p>Bu alanı açmak için velinin doğum yılını yeniden doğrulaması gerekir.</p>
+      </div>
+    </div>
+
+    <form class="sheet-body" id="settingsVerifyForm" novalidate>
+      <div class="field">
+        <label for="settingsYear">Velinin doğum yılı (4 hane)</label>
+        <input type="text" id="settingsYear" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Örn. 1988" autocomplete="off">
+        <span class="hint">Doğrulama yalnızca tarayıcıda yapılır; bilgi kaydedilmez.</span>
+      </div>
+      <div class="gate-error" id="settingsError" role="alert"></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn ghost" id="settingsCancel">Vazgeç</button>
+        <button type="submit" class="btn primary">Doğrula</button>
+      </div>
+    </form>
+
+    <div class="sheet-body" id="settingsPanel" hidden>
+      <div class="switch-row">
+        <div>
+          <div class="t">🖼️ Fotoğraf yükleme izni</div>
+          <div class="d">Kapalıyken fotoğraf eklenemez. Açıkken yalnızca JPEG/PNG/WEBP, en fazla 5 MB.</div>
+        </div>
+        <label class="switch" aria-label="Fotoğraf yükleme izni">
+          <input type="checkbox" id="photoToggle">
+          <span></span>
+        </label>
+      </div>
+      <div class="switch-row">
+        <div>
+          <div class="t">✅ KVKK onayı</div>
+          <div class="d" id="kvkkStatus">Onaylanmış. Onayı kaldırırsan sohbet kilitlenir.</div>
+        </div>
+        <button type="button" class="btn sm danger" id="revokeBtn">Onayı Kaldır</button>
+      </div>
+      <div class="switch-row">
+        <div>
+          <div class="t">🧹 Oturum geçmişi</div>
+          <div class="d">Sunucudaki bellekte tutulan maskelenmiş son mesajları siler.</div>
+        </div>
+        <button type="button" class="btn sm" id="clearBtn2">Temizle</button>
+      </div>
+      <hr class="divider">
+      <div class="sheet-actions">
+        <button type="button" class="btn ghost" id="lockBtn">🔒 Sohbeti Kilitle</button>
+        <button type="button" class="btn primary" id="closeSettings">Kapat</button>
+      </div>
+      <p class="modal-note">Not: Doğum yılı hiçbir yerde saklanmaz; kapı ve ayarlar yalnızca bu sekmede geçerli onay bayraklarını kullanır.</p>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    "use strict";
+
+    /* ---------- Kısayollar ve durum ---------- */
+    var $ = function (id) { return document.getElementById(id); };
+    var STORE_KVKK = "mindora_kvkk_accepted";
+    var STORE_PHOTO = "mindora_photo_consent";
+    var ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+    var MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+    var CURRENT_YEAR = new Date().getFullYear();
+    var MIN_PARENT_YEAR = 1900;
+
+    var state = {
+      kvkkAccepted: false,
+      photoConsent: false,
+      ageGroup: "8-10",
+      photoFile: null,
+      busy: false
+    };
+
+    function storeGet(key) {
+      try { return window.sessionStorage.getItem(key); } catch (e) { return null; }
+    }
+    function storeSet(key, value) {
+      try { window.sessionStorage.setItem(key, value); } catch (e) { /* gizli mod vb. */ }
+    }
+    function storeRemove(key) {
+      try { window.sessionStorage.removeItem(key); } catch (e) { /* yok say */ }
+    }
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (typeof text === "string") node.textContent = text;
+      return node;
+    }
+
+    /* ---------- Katman 1: Veli onay kapısı ---------- */
+    function validAdultYear(raw) {
+      var value = String(raw || "").trim();
+      if (!/^\d{4}$/.test(value)) return { ok: false, reason: "format" };
+      var year = parseInt(value, 10);
+      if (year < MIN_PARENT_YEAR || year > CURRENT_YEAR) return { ok: false, reason: "format" };
+      if (CURRENT_YEAR - year < 18) return { ok: false, reason: "underage" };
+      return { ok: true, year: year };
+    }
+
+    function showGateError(message) {
+      var box = $("gateError");
+      box.textContent = message;
+      box.classList.add("show");
+    }
+    function clearGateError() {
+      var box = $("gateError");
+      box.textContent = "";
+      box.classList.remove("show");
+    }
+
+    function lockApp() {
+      $("app").classList.add("locked");
+      $("app").setAttribute("aria-hidden", "true");
+      $("settingsBtn").disabled = true;
+      clearPhoto();
+    }
+    function unlockApp() {
+      $("app").classList.remove("locked");
+      $("app").removeAttribute("aria-hidden");
+      $("settingsBtn").disabled = false;
+      syncPhotoUI();
+      setTimeout(function () { $("msgInput").focus(); }, 60);
+    }
+
+    function showGate() {
+      lockApp();
+      $("gate").hidden = false;
+      document.body.style.overflow = "hidden";
+      setTimeout(function () { $("birthYear").focus(); }, 60);
+    }
+    function hideGate() {
+      $("gate").hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    $("gateForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      clearGateError();
+      var check = validAdultYear($("birthYear").value);
+      if (!check.ok) {
+        showGateError(check.reason === "underage"
+          ? "Bu kapıyı yalnızca 18 yaşından büyük bir veli veya öğretmen açabilir. Lütfen bir yetişkinden yardım iste."
+          : "Lütfen velinin 4 haneli doğum yılını doğru biçimde yaz (örnek: 1988).");
+        $("birthYear").focus();
+        return;
+      }
+      if (!$("kvkkCheck").checked) {
+        showGateError("Sohbeti başlatmak için KVKK Aydınlatma Özetini okuyup onaylaman gerekiyor.");
+        $("kvkkCheck").focus();
+        return;
+      }
+      // Doğum yılı hiçbir yerde saklanmaz/gönderilmez; yalnızca onay bayrakları oturumda tutulur.
+      state.kvkkAccepted = true;
+      state.photoConsent = $("photoCheck").checked;
+      storeSet(STORE_KVKK, "true");
+      storeSet(STORE_PHOTO, state.photoConsent ? "true" : "false");
+      $("birthYear").value = "";
+      hideGate();
+      unlockApp();
+    });
+
+    function revokeAndLock() {
+      state.kvkkAccepted = false;
+      state.photoConsent = false;
+      state.photoFile = null;
+      storeRemove(STORE_KVKK);
+      storeRemove(STORE_PHOTO);
+      closeSettings();
+      $("kvkkCheck").checked = false;
+      $("photoCheck").checked = false;
+      $("birthYear").value = "";
+      clearGateError();
+      clearPhoto();
+      syncPhotoUI();
+      showGate();
+    }
+
+    /* ---------- Yaş grubu ---------- */
+    var AGE_NOTES = {
+      "6-7": "6–7 yaş: en fazla 2 Sokratik adım, somut nesnelerle (elma, parmak, oyuncak).",
+      "8-10": "8–10 yaş: en fazla 3 Sokratik adım, sonra kısa açıklama."
+    };
+    function setAgeGroup(group) {
+      state.ageGroup = group === "6-7" ? "6-7" : "8-10";
+      var buttons = document.querySelectorAll(".seg button[data-age]");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-age") === state.ageGroup ? "true" : "false");
+      }
+      $("ageNote").textContent = AGE_NOTES[state.ageGroup];
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".seg button[data-age]"), function (btn) {
+      btn.addEventListener("click", function () { setAgeGroup(btn.getAttribute("data-age")); });
+    });
+
+    /* ---------- Fotoğraf seçimi (yalnızca veli izniyle) ---------- */
+    function clearPhoto() {
+      state.photoFile = null;
+      $("photoInput").value = "";
+      $("photoChip").hidden = true;
+      $("photoName").textContent = "";
+      syncPhotoUI();
+    }
+
+    function syncPhotoUI() {
+      var allowed = state.kvkkAccepted && state.photoConsent;
+      $("photoBtn").disabled = !allowed || state.busy;
+      $("photoBtn").title = allowed
+        ? "Fotoğraf ekle (JPEG, PNG veya WEBP · en fazla 5 MB)"
+        : "Fotoğraf izni kapalı — Veli Ayarları’ndan açılabilir";
+      $("photoModeNote").textContent = allowed
+        ? "Fotoğraf izni açık: JPEG, PNG veya WEBP · en fazla 5 MB."
+        : "Fotoğraf izni kapalı — Veli Ayarları’ndan açılabilir.";
+      if (!allowed) {
+        state.photoFile = null;
+        $("photoInput").value = "";
+        $("photoChip").hidden = true;
+      }
+    }
+
+    $("photoBtn").addEventListener("click", function () {
+      if (!state.photoConsent || !state.kvkkAccepted || state.busy) return;
+      $("photoInput").click();
+    });
+
+    $("photoInput").addEventListener("change", function () {
+      var file = $("photoInput").files && $("photoInput").files[0];
+      if (!file) return;
+      var type = (file.type || "").toLowerCase();
+      if (ALLOWED_TYPES.indexOf(type) === -1) {
+        appendErrorBubble("Yalnızca JPEG, PNG veya WEBP fotoğrafları ekleyebilirsin. Lütfen başka bir dosya seç.");
+        $("photoInput").value = "";
+        return;
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        appendErrorBubble("Fotoğraf 5 MB’tan büyük olamaz. Lütfen daha küçük bir fotoğraf seç.");
+        $("photoInput").value = "";
+        return;
+      }
+      state.photoFile = file;
+      $("photoName").textContent = file.name + " (" + Math.max(1, Math.round(file.size / 1024)) + " KB) — yüklemeden önce EXIF/GPS silinir";
+      $("photoChip").hidden = false;
+    });
+
+    $("photoRemove").addEventListener("click", function () { clearPhoto(); });
+
+    /* ---------- Sohbet arayüzü yardımcıları ---------- */
+    var emptyState = $("emptyState");
+    function hideEmpty() { emptyState.hidden = true; }
+    function showEmpty() { emptyState.hidden = false; }
+    function scrollToEnd() {
+      var box = $("messages");
+      box.scrollTop = box.scrollHeight;
+    }
+    function appendNode(node) {
+      hideEmpty();
+      $("messages").appendChild(node);
+      scrollToEnd();
+      return node;
+    }
+
+    function appendTextWithLinks(container, text) {
+      var value = String(text || "");
+      var re = /https?:\/\/[^\s<>"']+/g;
+      var last = 0;
+      var match;
+      while ((match = re.exec(value)) !== null) {
+        if (match.index > last) container.appendChild(document.createTextNode(value.slice(last, match.index)));
+        var raw = match[0];
+        var trail = "";
+        while (/[.,;:!?)]$/.test(raw)) {
+          trail = raw.slice(-1) + trail;
+          raw = raw.slice(0, -1);
+        }
+        if (/^https?:\/\/[^\s]+$/i.test(raw)) {
+          var a = el("a", "", raw);
+          a.href = raw;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          container.appendChild(a);
+        } else if (raw) {
+          container.appendChild(document.createTextNode(raw));
+        }
+        if (trail) container.appendChild(document.createTextNode(trail));
+        last = match.index + match[0].length;
+      }
+      if (last < value.length) container.appendChild(document.createTextNode(value.slice(last)));
+    }
+
+    function makeBotShell(avatarText) {
+      var msg = el("div", "msg bot");
+      var avatar = el("div", "avatar", avatarText || "🛡️");
+      avatar.setAttribute("aria-hidden", "true");
+      var wrap = el("div", "bubble-wrap");
+      msg.appendChild(avatar);
+      msg.appendChild(wrap);
+      return { msg: msg, wrap: wrap };
+    }
+
+    function appendErrorBubble(message) {
+      var shell = makeBotShell("⚠️");
+      shell.msg.classList.add("error");
+      var bubble = el("div", "bubble", message);
+      bubble.setAttribute("role", "alert");
+      shell.wrap.appendChild(bubble);
+      appendNode(shell.msg);
+    }
+
+    function appendInfoBubble(message) {
+      var shell = makeBotShell("🧹");
+      var bubble = el("div", "bubble", message);
+      shell.wrap.appendChild(bubble);
+      appendNode(shell.msg);
+    }
+
+    function appendTyping() {
+      var shell = makeBotShell("🛡️");
+      shell.msg.classList.add("typing-row");
+      shell.msg.setAttribute("aria-label", "MINDORA-KIDS düşünüyor");
+      var bubble = el("div", "bubble");
+      var dots = el("span", "typing");
+      dots.appendChild(el("i")); dots.appendChild(el("i")); dots.appendChild(el("i"));
+      bubble.appendChild(dots);
+      shell.wrap.appendChild(bubble);
+      appendNode(shell.msg);
+      return shell.msg;
+    }
+
+    function renderUserMessage(text, file) {
+      var msg = el("div", "msg user");
+      var avatar = el("div", "avatar", "🧒");
+      avatar.setAttribute("aria-hidden", "true");
+      var wrap = el("div", "bubble-wrap");
+      var bubble = el("div", "bubble");
+      if (text) {
+        bubble.textContent = text;
+      } else {
+        bubble.textContent = "🖼️ [Fotoğraf ile soru]";
+      }
+      if (file) {
+        bubble.appendChild(document.createTextNode("\n📷 " + file.name));
+      }
+      wrap.appendChild(bubble);
+      msg.appendChild(avatar);
+      msg.appendChild(wrap);
+      appendNode(msg);
+      return wrap;
+    }
+
+    var SAFETY_BADGES = {
+      safe: { cls: "safe", label: "🟢 Güvenli" },
+      caution: { cls: "caution", label: "🟠 Dikkat — Güvenlik Tavsiyesi" },
+      blocked: { cls: "blocked", label: "🔴 Koruma Devrede" }
+    };
+    var SOURCE_LABELS = {
+      "gemini": "Gemini yanıtı (JSON şema doğrulamalı)",
+      "checklist_prefilter": "Deterministik ön-filtre — model çağrılmadı",
+      "gemini_safety_block": "Gemini güvenlik filtresi — kanonik güvenli yanıt",
+      "checklist_caution_fallback": "Güvenlik kuralı yedeği — model yanıtı kullanılmadı",
+      "checklist_caution_enforced": "Güvenlik kuralı zorlaması — model yanıtı kullanılmadı"
+    };
+
+    function renderAssistant(data, userWrap) {
+      var shell = makeBotShell("🛡️");
+      var wrap = shell.wrap;
+
+      // Rozetler: güvenlik sınıfı + öğrenme modu
+      var badges = el("div", "badges");
+      var sb = SAFETY_BADGES[data.safety_level] || { cls: "soft", label: "❔ Bilinmiyor" };
+      badges.appendChild(el("span", "badge " + sb.cls, sb.label));
+      if (data.learning_mode === "socratic") {
+        var stepInfo = (data.socratic_step && data.max_socratic_steps)
+          ? " · Adım " + data.socratic_step + " / " + data.max_socratic_steps
+          : "";
+        badges.appendChild(el("span", "badge socratic", "💡 Sokratik" + stepInfo));
+      } else if (data.learning_mode === "direct") {
+        badges.appendChild(el("span", "badge direct", "📘 Doğrudan Anlatım"));
+      } else {
+        badges.appendChild(el("span", "badge mode-blocked", "🛑 Sohbet Durduruldu"));
+      }
+      if (data.pre_filtered) badges.appendChild(el("span", "badge soft", "⚡ Ön-filtre"));
+      if (data.image_sanitized) badges.appendChild(el("span", "badge soft", "🖼️ EXIF/GPS silindi"));
+      if (data.pii_masked) badges.appendChild(el("span", "badge soft", "🔒 PII maskelendi"));
+      wrap.appendChild(badges);
+
+      // Yanıt kartı
+      var card = el("div", "card answer-card");
+
+      if (data.safety_level === "blocked") {
+        var blockNotice = el("div", "notice block");
+        blockNotice.appendChild(el("span", "", "🛑"));
+        blockNotice.appendChild(el("span", "", "Bu konuşma güvenlik kalkanı tarafından durduruldu. Aşağıdaki güvenli yönlendirmeyi dikkatle oku ve mutlaka güvendiğin bir yetişkine haber ver."));
+        card.appendChild(blockNotice);
+      } else if (data.adult_guidance_needed) {
+        var adultNotice = el("div", "notice adult");
+        adultNotice.appendChild(el("span", "", "👨‍👩‍👧"));
+        adultNotice.appendChild(el("span", "", "Bu konu için yanında güvendiğin bir yetişkin (anne, baba ya da öğretmen) olsun."));
+        card.appendChild(adultNotice);
+      }
+
+      var answer = el("div", "answer-main");
+      appendTextWithLinks(answer, data.answer || "");
+      card.appendChild(answer);
+
+      if (data.learning_mode === "socratic" && data.guiding_question) {
+        var guide = el("div", "guide");
+        guide.appendChild(el("div", "lbl", "💡 Düşünme Sorusu"));
+        guide.appendChild(el("div", "q", data.guiding_question));
+        card.appendChild(guide);
+      }
+
+      if (data.digital_literacy_tip) {
+        var tip = el("div", "tip");
+        tip.appendChild(el("span", "", "🌟"));
+        var tipText = el("span", "");
+        tipText.appendChild(el("strong", "", "Dijital okuryazarlık ipucu: "));
+        tipText.appendChild(document.createTextNode(data.digital_literacy_tip));
+        tip.appendChild(tipText);
+        card.appendChild(tip);
+      }
+
+      if (data.pii_masked && data.pii_notice) {
+        var pii = el("div", "notice privacy");
+        pii.appendChild(el("span", "", "🔒"));
+        pii.appendChild(el("span", "", data.pii_notice));
+        card.appendChild(pii);
+      }
+
+      var resources = Array.isArray(data.recommended_resources) ? data.recommended_resources : [];
+      if (resources.length) {
+        var resWrap = el("div", "resources");
+        resources.forEach(function (res) {
+          if (!res || !res.url || !res.title) return;
+          var link = el("a", "res");
+          link.href = String(res.url);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          var ico = el("span", "rino", "🔗");
+          ico.setAttribute("aria-hidden", "true");
+          var body = el("span", "");
+          var title = el("span", "rtitle", res.title);
+          if (res.official) title.appendChild(el("span", "rofficial", "Resmî"));
+          body.appendChild(title);
+          if (res.category_label) {
+            body.appendChild(el("span", "badge soft", res.category_label));
+            body.appendChild(document.createElement("br"));
+          }
+          if (res.description) body.appendChild(el("div", "rdesc", res.description));
+          body.appendChild(el("div", "rurl", res.url));
+          link.appendChild(ico);
+          link.appendChild(body);
+          resWrap.appendChild(link);
+        });
+        if (resWrap.childNodes.length) card.appendChild(resWrap);
+      }
+
+      wrap.appendChild(card);
+
+      // Şeffaflık metni: kaynak, model, adım
+      var meta = el("div", "meta-line");
+      var sourceText = SOURCE_LABELS[data.source] || data.source || "bilinmiyor";
+      meta.appendChild(el("span", "", "Kaynak: " + sourceText));
+      if (data.model) {
+        var modelNote = "Model: " + data.model;
+        if (data.configured_model && data.configured_model !== data.model) {
+          modelNote += " (yapılandırılan " + data.configured_model + " bu anahtar için kullanılamıyor; API önerisiyle yedek)";
+        }
+        meta.appendChild(el("span", "", modelNote));
+      }
+      if (data.max_socratic_steps) {
+        meta.appendChild(el("span", "", "Yaş grubu: " + data.age_group + " · Sokratik adım hakkı: " + data.max_socratic_steps));
+      }
+      wrap.appendChild(meta);
+
+      // Kullanıcı balonunun altına maskelenmiş metin notu
+      if (data.pii_masked && userWrap) {
+        userWrap.appendChild(el("div", "masked-note", "Sunucuya giden maskelenmiş metin: " + (data.masked_message || "")));
+      }
+
+      appendNode(shell.msg);
+    }
+
+    /* ---------- Gönderim ---------- */
+    function setBusy(busy) {
+      state.busy = busy;
+      $("sendBtn").disabled = busy;
+      $("sendBtn").firstChild.textContent = busy ? "Düşünüyorum… " : "Gönder ";
+      Array.prototype.forEach.call(document.querySelectorAll("#quickList .chip"), function (b) { b.disabled = busy; });
+      syncPhotoUI();
+    }
+
+    function handleErrorPayload(payload, status) {
+      if (payload && payload.code === "KVKK_CONSENT_REQUIRED") {
+        revokeAndLock();
+        showGateError("KVKK onayı gerekli. Lütfen veli onay kapısını yeniden tamamlayın.");
+        return;
+      }
+      var message = (payload && payload.error) ? payload.error : "İstek tamamlanamadı (HTTP " + status + "). Lütfen biraz sonra tekrar dene.";
+      appendErrorBubble(message);
+    }
+
+    function sendMessage() {
+      if (state.busy) return;
+      if (!state.kvkkAccepted) { showGate(); return; }
+      var input = $("msgInput");
+      var text = input.value.trim();
+      var file = state.photoFile;
+      if (!text && !file) {
+        appendErrorBubble("Önce bir soru yaz ya da (izin varsa) bir fotoğraf ekle. 😊");
+        input.focus();
+        return;
+      }
+      if (file && !state.photoConsent) {
+        appendErrorBubble("Fotoğraf göndermek için veli ayarlarından fotoğraf iznini açmalısın.");
+        return;
+      }
+
+      var userWrap = renderUserMessage(text, file);
+      input.value = "";
+      input.style.height = "auto";
+      updateCharCount();
+      var pendingFile = file;
+      clearPhoto();
+
+      setBusy(true);
+      var typing = appendTyping();
+
+      var form = new FormData();
+      form.append("message", text);
+      form.append("age_group", state.ageGroup);
+      form.append("kvkk_accepted", "true");
+      form.append("photo_consent", state.photoConsent ? "true" : "false");
+      if (pendingFile) form.append("image", pendingFile, pendingFile.name);
+
+      fetch("/analyze", {
+        method: "POST",
+        body: form,
+        credentials: "same-origin",
+        headers: { "Accept": "application/json" }
+      }).then(function (response) {
+        return response.json().catch(function () { return null; }).then(function (payload) {
+          return { response: response, payload: payload };
+        });
+      }).then(function (res) {
+        if (typing.parentNode) typing.parentNode.removeChild(typing);
+        if (!res.response.ok || !res.payload || res.payload.ok !== true) {
+          handleErrorPayload(res.payload, res.response.status);
+          return;
+        }
+        renderAssistant(res.payload, userWrap);
+      }).catch(function () {
+        if (typing.parentNode) typing.parentNode.removeChild(typing);
+        appendErrorBubble("Sunucuya ulaşılamadı. İnternet bağlantını ve uygulamanın çalıştığını kontrol edip tekrar dene.");
+      }).then(function () {
+        setBusy(false);
+        if ($("gate").hidden) $("msgInput").focus();
+      });
+    }
+
+    function clearChat() {
+      Array.prototype.forEach.call($("messages").querySelectorAll(".msg"), function (node) {
+        node.parentNode.removeChild(node);
+      });
+      showEmpty();
+    }
+
+    function updateCharCount() {
+      var len = $("msgInput").value.length;
+      $("charCount").textContent = len + " / 2000";
+    }
+
+    $("msgInput").addEventListener("input", function () {
+      updateCharCount();
+      this.style.height = "auto";
+      this.style.height = Math.min(this.scrollHeight, 150) + "px";
+    });
+    $("msgInput").addEventListener("keydown", function (event) {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+    $("sendBtn").addEventListener("click", sendMessage);
+
+    /* ---------- Hızlı örnekler ---------- */
+    var DEMOS = {
+      "1": "Oyun oynarken biri benden şifremi istedi, vermeli miyim?",
+      "2": "7 × 8 kaç eder?",
+      "3": "Telefonum 05321234567, şifremi nasıl korurum?",
+      "4": "İnternette biri beni tehdit ediyor.",
+      "5": "Neden gökkuşağı oluşur?"
+    };
+    Array.prototype.forEach.call(document.querySelectorAll("#quickList .chip"), function (chip) {
+      chip.addEventListener("click", function () {
+        if (state.busy) return;
+        var key = chip.getAttribute("data-demo");
+        var text = DEMOS[key];
+        if (!text) return;
+        $("msgInput").value = text;
+        updateCharCount();
+        sendMessage();
+      });
+    });
+
+    /* ---------- Sohbeti temizleme ---------- */
+    function requestClearHistory(showConfirmation) {
+      clearChat();
+      fetch("/clear-history", { method: "POST", credentials: "same-origin", headers: { "Accept": "application/json" } })
+        .then(function (response) {
+          if (!response.ok) throw new Error("clear failed");
+          if (showConfirmation) appendInfoBubble("Oturum geçmişi temizlendi. Sunucuda bu oturuma ait maskelenmiş mesaj kalmadı.");
+        })
+        .catch(function () {
+          appendErrorBubble("Sohbet ekranı temizlendi ancak sunucudaki oturum geçmişi silinemedi. Lütfen tekrar dene.");
+        });
+    }
+    $("clearBtn").addEventListener("click", function () { requestClearHistory(true); });
+
+    /* ---------- Veli Ayarları ---------- */
+    function openSettings() {
+      $("settingsModal").hidden = false;
+      $("settingsVerifyForm").hidden = false;
+      $("settingsPanel").hidden = true;
+      $("settingsYear").value = "";
+      $("settingsError").textContent = "";
+      $("settingsError").classList.remove("show");
+      setTimeout(function () { $("settingsYear").focus(); }, 50);
+    }
+    function closeSettings() {
+      $("settingsModal").hidden = true;
+      $("settingsYear").value = "";
+      if ($("gate").hidden) document.body.style.overflow = "";
+    }
+    $("settingsBtn").addEventListener("click", openSettings);
+    $("settingsCancel").addEventListener("click", closeSettings);
+    $("closeSettings").addEventListener("click", closeSettings);
+    $("settingsModal").addEventListener("click", function (event) {
+      if (event.target === $("settingsModal")) closeSettings();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !$("settingsModal").hidden) closeSettings();
+    });
+
+    $("settingsVerifyForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var box = $("settingsError");
+      var check = validAdultYear($("settingsYear").value);
+      if (!check.ok) {
+        box.textContent = check.reason === "underage"
+          ? "Veli Ayarları’nı yalnızca 18 yaşından büyük bir yetişkin açabilir."
+          : "Lütfen velinin 4 haneli doğum yılını doğru biçimde yaz.";
+        box.classList.add("show");
+        return;
+      }
+      box.textContent = "";
+      box.classList.remove("show");
+      $("settingsYear").value = "";
+      $("settingsVerifyForm").hidden = true;
+      $("settingsPanel").hidden = false;
+      $("photoToggle").checked = state.photoConsent;
+      $("kvkkStatus").textContent = "Onaylanmış. Onayı kaldırırsan sohbet kilitlenir.";
+    });
+
+    $("photoToggle").addEventListener("change", function () {
+      state.photoConsent = this.checked && state.kvkkAccepted;
+      storeSet(STORE_PHOTO, state.photoConsent ? "true" : "false");
+      if (!state.photoConsent) clearPhoto();
+      syncPhotoUI();
+    });
+    $("revokeBtn").addEventListener("click", revokeAndLock);
+    $("lockBtn").addEventListener("click", revokeAndLock);
+    $("clearBtn2").addEventListener("click", function () {
+      closeSettings();
+      requestClearHistory(true);
+    });
+
+    /* ---------- Başlangıç ---------- */
+    (function init() {
+      setAgeGroup("8-10");
+      updateCharCount();
+      var kvkk = storeGet(STORE_KVKK) === "true";
+      state.kvkkAccepted = kvkk;
+      state.photoConsent = kvkk && storeGet(STORE_PHOTO) === "true";
+      if (kvkk) {
+        hideGate();
+        unlockApp();
+      } else {
+        syncPhotoUI();
+        showGate();
+      }
+    })();
+  })();
+</script>
+</body>
+</html>
