@@ -359,8 +359,8 @@ def clear_history_endpoint():
 # Yerel geliştirme sunucusu
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
-    host = (os.getenv("FLASK_HOST") or "127.0.0.1").strip()
-    port = int(os.getenv("FLASK_PORT") or "5000")
+    host = "0.0.0.0"
+    port = int(os.getenv("PORT", 5000))
     debug = (os.getenv("FLASK_DEBUG") or "").strip().lower() in ("1", "true", "yes")
     if debug:
         logger.warning("FLASK_DEBUG açık. Bu ayar yalnızca yerel geliştirme içindir, üretimde kullanılmamalıdır.")
