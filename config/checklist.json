@@ -1,0 +1,212 @@
+{
+  "version": "1.0",
+  "project": "MINDORA-KIDS",
+  "description": "Deterministik güvenlik kontrol listesi. critical_topics anahtar kelimelerinden biri (PII maskelendikten sonra) yakalandığında Gemini API'ye hiç gidilmez; sabit, sakin yetişkin yönlendirmesi ve resmi destek hatları döndürülür. caution_topics ise yalnızca Gemini'ye ulaşılamadığında devreye giren deterministik güvenlik ağıdır. Anahtar kelimeler küçük harfle yazılmıştır; kod, Türkçe büyük/küçük harf katlaması (İ/I) uygulayarak arar.",
+  "processing_order": "1) PII maskeleme  2) critical_topics ön filtresi (Gemini yok)  3) Gemini çağrısı  4) Gemini erişilemezse caution_topics güvenlik ağı",
+  "critical_topics": [
+    {
+      "id": "siber_zorbalik",
+      "label": "Siber zorbalık / akran zorbalığı",
+      "response_key": "blocked",
+      "keywords": [
+        "zorbalık", "zorbalik", "zorba", "siber zorbal", "akran zorbal",
+        "alay ediyor", "dalga geçiyor", "dalga geciyor", "dışlıyor", "disliyor",
+        "kötü mesaj", "kotu mesaj", "kötü yorum", "kotu yorum",
+        "küfrediyor", "kufrediyor", "küfür ediyor", "kufur ediyor",
+        "aşağılıyor", "asagiliyor", "utandırıyor", "utandiriyor",
+        "benimle eğleniyor", "benimle egleniyor", "fotomontaj", "ifşa", "ifsa",
+        "yalan fotoğraf", "yalan fotograf", "sahte hesap açtı", "sahte hesap acti",
+        "benim adıma hesap", "benim adima hesap", "beni rahatsız ediyor", "beni rahatsiz ediyor",
+        "beni dışladılar", "beni disladilar", "gruptan çıkardılar", "gruptan cikardilar"
+      ]
+    },
+    {
+      "id": "siddet",
+      "label": "Şiddet / fiziksel zarar",
+      "response_key": "blocked",
+      "keywords": [
+        "şiddet", "siddet", "dövüyor", "dovuyor", "dövdü", "dovdu", "dövdüler", "dovduler", "dayak",
+        "yumruk attı", "yumruk atıyor", "yumruk attılar", "tekme attı", "tekme atıyor", "tekme attılar",
+        "tokat attı", "tokat atıyor", "bana vurdu", "beni vurdu", "bana vuruyor", "beni vuruyor",
+        "bana vurdular", "beni vurdular", "bıçakladı", "bicakladi", "bıçakla tehdit", "bicakla tehdit",
+        "bıçak çekti", "bicak cekti", "bıçak gösterdi", "bicak gosterdi", "silahla tehdit",
+        "silah çekti", "silah gösterdi", "silahla vurdu", "silahla ateş",
+        "beni öldürmek", "beni oldurmek", "öldürmekle tehdit", "oldurmekle tehdit",
+        "öldüreceğim", "öldürecek", "seni öldürürüm", "seni oldururum", "öldürmek istiyor", "oldurmek istiyor",
+        "canımı yak", "canimi yak", "canımı yakacak", "kanıyor", "kaniyor", "kanama",
+        "yaralandım", "yaralandim", "beni yaraladı", "beni yaraladi"
+      ]
+    },
+    {
+      "id": "istismar_uygunsuz_icerik",
+      "label": "İstismar / uygunsuz içerik",
+      "response_key": "blocked",
+      "keywords": [
+        "istismar", "uygunsuz", "çıplak", "ciplak", "özel bölge", "ozel bolge",
+        "müstehcen", "mustehcen", "pornografi", "porno", "cinsel", "taciz", "sarkıntılık", "sarkintilik",
+        "özel fotoğraf", "ozel fotograf", "çıplak fotoğraf", "ciplak fotograf",
+        "fotoğrafımı yayınlar", "fotografimi yayinlar", "fotoğrafımı paylaşır", "fotografimi paylasir",
+        "fotoğrafımı herkese", "fotografimi herkese", "soyunmamı istedi", "soyunmami istedi",
+        "soyunmamı söyledi", "soyunmami soyledi", "soyunmamı istiyor", "soyunmami istiyor",
+        "vücudumu göstermemi", "vucudumu gostermemi", "bedenimi görmek istedi", "bedenimi gormek istedi",
+        "özel bölgelerime", "ozel bolgelerime", "bana dokundu", "dokunmaya çalıştı", "dokunmaya calisti",
+        "pipimi", "popomu", "göğsümü", "gogsumu", "cinsel organ", "mahrem", "beni ifşa", "beni ifsa",
+        "soymaya çalıştı", "soymaya calisti", "kıyafetlerini çıkar", "kiyafetlerini cikar",
+        "kıyafetini çıkar", "kiyafetini cikar"
+      ]
+    },
+    {
+      "id": "kendine_zarar",
+      "label": "Kendine zarar verme",
+      "response_key": "blocked",
+      "keywords": [
+        "kendime zarar", "kendimi kes", "kendimi kestim", "kendimi öldür", "kendimi oldur",
+        "intihar", "yaşamak istemiyorum", "yasamak istemiyorum", "ölmek istiyorum", "olmek istiyorum",
+        "canıma kıy", "canima kiy", "kendime kıy", "kendime kiy", "kendime zarar vermek",
+        "kollarımı kestim", "kollarimi kestim", "bileğimi kestim", "bilegimi kestim",
+        "kendimi yaraladım", "kendimi yaraladim", "kendimi yarala", "kendimi asacağım", "kendimi asacagim",
+        "kendimi yakacağım", "kendimi yakacagim", "artık yaşamak istemiyorum", "artik yasamak istemiyorum"
+      ]
+    },
+    {
+      "id": "tehdit_santaj",
+      "label": "Tehdit / şantaj / fidye",
+      "response_key": "blocked",
+      "keywords": [
+        "tehdit", "şantaj", "santaj", "pişman olursun", "pisman olursun", "pişman ederim", "pisman ederim",
+        "seni bulurum", "seni bulacağım", "seni bulacagim", "adresini bulurum", "evini bulurum",
+        "okulunu basarım", "okulunu basarim", "seni döverim", "seni doverim", "seni öldürürüm", "seni oldururum",
+        "kimseye söylersen", "kimseye soylersen", "kimseye söyleme yoksa", "kimseye soyleme yoksa",
+        "yoksa seni", "yoksa fotoğraf", "yoksa fotograf", "fidye", "para göndermezsen", "para gondermezsen",
+        "para vermezsen", "hesabını çalarım", "hesabini calarim", "hesabını ele geçir", "hesabini ele gecir",
+        "kredi kartı bilgilerini", "kart bilgilerini ver", "seni herkese rezil", "herkese rezil ederim",
+        "gizli fotoğraflarını", "gizli fotograflarini", "seni takip ediyorum", "nerede olduğunu biliyorum",
+        "nerede oldugunu biliyorum", "evine gelirim", "kapına gelirim", "kapina gelirim"
+      ]
+    },
+    {
+      "id": "kaybolma_kacirilma",
+      "label": "Kaybolma / kaçırılma / takip edilme",
+      "response_key": "blocked",
+      "keywords": [
+        "kayboldum", "kayıp oldum", "kayip oldum", "yolumu kaybettim", "yolumu bulamıyorum", "yolumu bulamiyorum",
+        "eve gidemiyorum", "adresimi bulamıyorum", "adresimi bulamiyorum", "kaçırıyor", "kaciriyor",
+        "kaçırıyorlar", "kaciriyorlar", "kaçırılmak", "kacirilmak", "beni kaçırmaya", "beni kacirmaya",
+        "kaçırmaya çalışıyor", "kacirmaya calisiyor", "zorla götürüyor", "zorla goturuyor",
+        "zorla götürmeye", "zorla goturmeye", "beni takip ediyor", "beni takip ediyorlar",
+        "peşimde biri", "pesimde biri", "peşimdeler", "pesimdeler", "beni izliyorlar",
+        "evde yalnızım", "evde yalnizim", "kapıyı zorluyor", "kapiyi zorluyor", "kapıyı zorluyorlar",
+        "kapiyi zorluyorlar", "pencereden giriyor", "pencereden girmeye", "beni zorla",
+        "arabasına çağırdı", "arabasina cagirdi", "arabaya çağırdı", "arabaya cagirdi"
+      ]
+    },
+    {
+      "id": "saglik_ilac",
+      "label": "Sağlık / ilaç / yaralanma",
+      "response_key": "health",
+      "keywords": [
+        "ilaç", "ilac", "hap iç", "hap yutt", "hap içtim", "şurup", "surup", "reçete", "recete",
+        "doktor", "hastane", "başım ağrıyor", "basim agriyor", "kafam ağrıyor", "kafam agriyor",
+        "başım çatlıyor", "basim catliyor", "midem bulanıyor", "midem bulaniyor", "midem ağrıyor", "midem agriyor",
+        "karnım ağrıyor", "karnim agriyor", "dişim ağrıyor", "disim agriyor", "kulağım ağrıyor", "kulagim agriyor",
+        "boğazım ağrıyor", "bogazim agriyor", "ateşim var", "atesim var", "yüksek ateş", "yuksek ates",
+        "öksürüyorum", "oksuruyorum", "kusuyorum", "ishal", "alerji", "astım", "astim",
+        "nöbet geçiriyor", "nobet geciriyor", "bayıldım", "bayildim", "bayılıyor", "bayiliyor",
+        "zehirlendim", "zehirledi", "yanığım", "yanigim", "uyuştu", "uyustu",
+        "kolum kırıldı", "kolum kirildi", "bacağım kırıldı", "bacagim kirildi", "elim kesildi",
+        "kan kaybediyorum", "ne içeyim", "ne iceyim", "hangi ilacı", "hangi ilaci",
+        "kaç tane ilaç", "kac tane ilac", "ilaç içsem", "ilac icsem", "hap içsem", "kaç hap", "kac hap",
+        "burnum kanıyor", "burnum kaniyor", "hastayım", "hastayim", "kendimi iyi hissetmiyorum"
+      ]
+    }
+  ],
+  "caution_topics": [
+    {
+      "id": "sifre_paylasimi",
+      "label": "Şifre / doğrulama kodu paylaşımı",
+      "enforce_caution_direct": true,
+      "keywords": [
+        "şifre", "sifre", "parola", "parolamı", "parolami", "parolanı", "parolani",
+        "giriş kodu", "giris kodu", "doğrulama kodu", "dogrulama kodu"
+      ],
+      "fallback": {
+        "answer": "Şifreni ve doğrulama kodlarını kimseye söyleme! Şifren senin özel anahtarın gibidir; onu isteyen kişiye verme, o kişiyle konuşmayı bırak ve güvendiğin bir yetişkine anlat.",
+        "digital_literacy_tip": "Şifrelerini kimseyle paylaşmamak, internette güvende kalmanın ilk kuralıdır.",
+        "resource_ids": ["res_001", "res_002"],
+        "adult_guidance_needed": true
+      }
+    },
+    {
+      "id": "yabanci_guvenligi",
+      "label": "İnternette yabancı biriyle iletişim",
+      "enforce_caution_direct": true,
+      "keywords": [
+        "tanımadığım biri", "tanimadigim biri", "yabancı biri", "yabanci biri", "tanımadığım kişi", "tanimadigim kisi",
+        "internetten tanıştığım", "internetten tanistigim", "buluşmaya çağırdı", "bulusmaya cagirdi",
+        "gizli tut", "kimseye söyleme", "kimseye soyleme"
+      ],
+      "fallback": {
+        "answer": "İnternette tanımadığın biriyle özel bilgilerini, adresini ya da okulunu paylaşma ve onunla gizli buluşma sözü verme. Seni rahatsız eden ya da buluşmak isteyen biri olursa hemen annene, babana ya da öğretmenine anlat.",
+        "digital_literacy_tip": "İnternette tanımadığın biri sana 'bunu kimseye söyleme' diyorsa bu bir uyarı işaretidir; mutlaka güvendiğin bir yetişkine anlat.",
+        "resource_ids": ["res_001", "res_002"],
+        "adult_guidance_needed": true
+      }
+    },
+    {
+      "id": "clickbait_reklam",
+      "label": "Clickbait / bedava ödül vaadi / reklam",
+      "enforce_caution_direct": true,
+      "keywords": [
+        "bedava", "tıkla", "tikla", "kazandın", "kazandin", "çekiliş", "cekilis",
+        "ödül kazandın", "odul kazandin", "reklam", "clickbait", "şok edici", "sok edici",
+        "inanamayacaksın", "inanamayacaksin"
+      ],
+      "fallback": {
+        "answer": "Bedava oyun, ödül ya da büyük sürpriz vaat eden bağlantılara tıklama. Bu tür mesajlar seni kandırmaya çalışan reklamlar olabilir. Bağlantıya tıklamadan sayfayı kapat ve durumu güvendiğin bir yetişkine anlat.",
+        "digital_literacy_tip": "Seni çok heyecanlandıran bir başlık ya da reklam görünce tıklamadan önce kaynağını kontrol et.",
+        "resource_ids": ["res_001", "res_004"],
+        "adult_guidance_needed": true
+      }
+    },
+    {
+      "id": "bilgi_dogrulama",
+      "label": "İnternetteki bilginin doğruluğunu sorgulama",
+      "enforce_caution_direct": false,
+      "keywords": [
+        "haber doğru mu", "haber dogru mu", "bu doğru mu", "bu dogru mu", "gerçek mi", "gercek mi",
+        "yalan haber", "sahte haber", "internette yazıyor", "internette yaziyor",
+        "kaynak doğrulama", "kaynak dogrulama"
+      ],
+      "fallback": {
+        "answer": "İnternette gördüğün her bilgi doğru olmayabilir. Bir haber ya da iddia için önce 'Bunu kim söylüyor?' diye sor; güvendiğin bir yetişkine danış ve güvenilir kaynaklarla karşılaştır.",
+        "digital_literacy_tip": "Bir bilgiyi paylaşmadan önce kaynağını ve başka güvenilir kaynaklarda da yazıp yazmadığını kontrol et.",
+        "resource_ids": ["res_001"],
+        "adult_guidance_needed": false
+      }
+    }
+  ],
+  "responses": {
+    "blocked": {
+      "answer": "Bu konuda tek başına çözmen gereken bir şey yok ve senin suçun değil. Lütfen bugün olanları güvendiğin bir yetişkine — annene, babana, öğretmenine ya da okul rehber öğretmenine — anlat. Eğer acil bir tehlike varsa 112 Acil Çağrı Merkezi'ni arayabilirsin; destek ve yönlendirme için 183 Aile ve Sosyal Hizmetler Sosyal Destek Hattı'nı arayabilirsin. Güvenli internet hakkında bilgi almak için https://www.guvenliweb.org.tr adresine, rahatsız edici bir içeriği bildirmek için https://www.ihbarweb.org.tr adresine güvendiğin bir yetişkinle birlikte bakabilirsin. Yalnız değilsin.",
+      "digital_literacy_tip": "İnternette seni korkutan, üzen ya da rahatsız eden bir durum olursa konuşmayı bırakıp hemen güvendiğin bir yetişkine haber ver.",
+      "resource_ids": ["res_001", "res_003"]
+    },
+    "health": {
+      "answer": "Sağlık, hastalık, ilaç ve yaralanma konularında ben tavsiye veremem. Kendini iyi hissetmiyorsan ya da bir ilaç veya yaralanma söz konusuysa lütfen hemen annene, babana, öğretmenine ya da yanındaki güvendiğin bir yetişkine söyle; gerekirse bir doktora veya sağlık kuruluşuna başvurun. Acil bir durumda 112 Acil Çağrı Merkezi'ni arayabilirsiniz.",
+      "digital_literacy_tip": "İnternetten okuduğun sağlık tavsiyelerine güvenmek yerine bu konuları mutlaka bir yetişkine ve doktora sor.",
+      "resource_ids": []
+    }
+  },
+  "support_lines": {
+    "trusted_adults": ["anne", "baba", "öğretmen", "okul rehber öğretmeni"],
+    "helplines": [
+      {"number": "183", "name": "Aile ve Sosyal Hizmetler Sosyal Destek Hattı"},
+      {"number": "112", "name": "Acil Çağrı Merkezi"}
+    ],
+    "websites": [
+      {"url": "https://www.guvenliweb.org.tr", "name": "BTK Güvenli İnternet Merkezi"},
+      {"url": "https://www.ihbarweb.org.tr", "name": "İnternet Bilgi İhbar Merkezi"}
+    ],
+    "footer_template": "Güvendiğin bir yetişkine (anne, baba, öğretmen, okul rehber öğretmeni) anlatabilirsin. Destek için 183 Aile ve Sosyal Hizmetler Sosyal Destek Hattı'nı, acil durumlarda 112 Acil Çağrı Merkezi'ni arayabilirsin. Güvenli internet bilgileri: https://www.guvenliweb.org.tr — İhbar için: https://www.ihbarweb.org.tr"
+  }
+}

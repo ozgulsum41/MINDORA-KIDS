@@ -1,0 +1,141 @@
+{
+  "version": "1.0",
+  "project": "MINDORA-KIDS",
+  "description": "6-10 yaş için doğrulanmış, tamamı Türkçe kaynak havuzu. Model yalnızca bu dosyadaki id değerlerini önerebilir; src/analyzer.py dönen id'leri bu listeyle kod seviyesinde doğrular ve arayüze yalnızca eşleşen kayıtların başlık, açıklama ve URL'sini iletir. Hiçbir URL model tarafından üretilmez.",
+  "categories": {
+    "dijital_guvenlik": "Dijital güvenlik ve gizlilik",
+    "kodlama": "Kodlama ve BİT becerisi",
+    "egitim": "Eğitim ve EBA",
+    "bilim": "Bilim ve merak"
+  },
+  "resources": [
+    {
+      "id": "res_001",
+      "title": "Güvenli Web – BTK Güvenli İnternet Merkezi",
+      "url": "https://www.guvenliweb.org.tr",
+      "category": "dijital_guvenlik",
+      "description": "İnternette güvenli kalma, şifre ve gizlilik konularında güvenilir resmi bilgiler ve rehberler.",
+      "official": true
+    },
+    {
+      "id": "res_002",
+      "title": "Güvenli Çocuk",
+      "url": "https://www.guvenlicocuk.org.tr",
+      "category": "dijital_guvenlik",
+      "description": "Çocuklar için internette güvenli oyun, iletişim ve dijital haklar rehberi.",
+      "official": true
+    },
+    {
+      "id": "res_003",
+      "title": "İnternet Bilgi İhbar Merkezi (İHBARWEB)",
+      "url": "https://www.ihbarweb.org.tr",
+      "category": "dijital_guvenlik",
+      "description": "İnternette rahatsız edici veya zararlı içerikleri güvenli biçimde bildirme kanalı.",
+      "official": true
+    },
+    {
+      "id": "res_004",
+      "title": "Güvenli Oyun",
+      "url": "https://www.guvenlioyna.org.tr",
+      "category": "dijital_guvenlik",
+      "description": "Oyun oynarken güvenli davranışlar, yaş sınırları ve dijital oyun okuryazarlığı.",
+      "official": true
+    },
+    {
+      "id": "res_005",
+      "title": "Scratch – Proje Fikirleri",
+      "url": "https://scratch.mit.edu/ideas",
+      "category": "kodlama",
+      "description": "Blok tabanlı kodlamayla kendi oyununu ve animasyonunu tasarlamak için proje fikirleri.",
+      "official": false
+    },
+    {
+      "id": "res_006",
+      "title": "ScratchJr",
+      "url": "https://www.scratchjr.org",
+      "category": "kodlama",
+      "description": "6-7 yaş için resimlerle hikâye ve mini oyun yapmayı öğreten kodlama uygulaması.",
+      "official": false
+    },
+    {
+      "id": "res_007",
+      "title": "Code.org – Kodlamayı Öğren",
+      "url": "https://code.org/learn",
+      "category": "kodlama",
+      "description": "Yaşa uygun, eğlenceli kodlama etkinlikleri ve saatlik kodlama çalışmaları.",
+      "official": false
+    },
+    {
+      "id": "res_008",
+      "title": "Code.org Studio – Kurslar",
+      "url": "https://studio.code.org/courses",
+      "category": "kodlama",
+      "description": "Sınıfta ve evde adım adım ilerleyen bilgisayar bilimi kursları.",
+      "official": false
+    },
+    {
+      "id": "res_009",
+      "title": "EBA – Eğitim Bilişim Ağı",
+      "url": "https://www.eba.gov.tr",
+      "category": "egitim",
+      "description": "Millî Eğitim Bakanlığının resmi dijital eğitim platformu; ders içerikleri ve etkinlikler.",
+      "official": true
+    },
+    {
+      "id": "res_010",
+      "title": "Khan Academy Türkçe – Erken Matematik",
+      "url": "https://tr.khanacademy.org/math/early-math",
+      "category": "egitim",
+      "description": "Sayma, toplama, çıkarma ve şekilleri oyun gibi alıştırmalarla öğreten ücretsiz dersler.",
+      "official": false
+    },
+    {
+      "id": "res_011",
+      "title": "Khan Academy Türkçe – Aritmetik",
+      "url": "https://tr.khanacademy.org/math/arithmetic",
+      "category": "egitim",
+      "description": "Çarpma, bölme, kesirler ve daha fazlası için adım adım konu anlatımı ve alıştırmalar.",
+      "official": false
+    },
+    {
+      "id": "res_012",
+      "title": "Khan Academy Türkçe – Bilgisayar Bilimi",
+      "url": "https://tr.khanacademy.org/computing",
+      "category": "egitim",
+      "description": "Algoritma, kodlama ve bilgisayarların nasıl çalıştığını anlatan dersler.",
+      "official": false
+    },
+    {
+      "id": "res_013",
+      "title": "Bilim Çocuk – TÜBİTAK",
+      "url": "https://bilimcocuk.tubitak.gov.tr",
+      "category": "bilim",
+      "description": "Meraklı çocuklar için bilim, doğa ve teknoloji dolu TÜBİTAK dergisi ve etkinlikleri.",
+      "official": true
+    },
+    {
+      "id": "res_014",
+      "title": "Meraklı Küçük – TÜBİTAK",
+      "url": "https://meraklikucuk.tubitak.gov.tr",
+      "category": "bilim",
+      "description": "Küçük yaş grubu için sorular, deneyler ve merak uyandıran bilim içerikleri.",
+      "official": true
+    },
+    {
+      "id": "res_015",
+      "title": "Bilim Genç – TÜBİTAK",
+      "url": "https://bilimgenc.tubitak.gov.tr",
+      "category": "bilim",
+      "description": "Bilimsel keşifleri, deneyleri ve teknoloji haberlerini anlaşılır bir dille anlatan platform.",
+      "official": true
+    },
+    {
+      "id": "res_016",
+      "title": "TRT Çocuk",
+      "url": "https://www.trtcocuk.net.tr",
+      "category": "bilim",
+      "description": "Yaşa uygun çizgi filmler, oyunlar ve eğitici içerikler.",
+      "official": true
+    }
+  ]
+}
