@@ -1,0 +1,14 @@
+# Gizli ortam değişkenleri (API anahtarları) — ASLA commit edilmez
+.env
+
+# Python önbellekleri
+__pycache__/
+*.pyc
+*.pyo
+
+# Sanal ortamlar
+venv/
+.venv/
+
+# Yerel çalışma dosyaları (git info/exclude ile de korunur)
+CALISMA_REHBERI.md
