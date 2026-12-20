@@ -1,124 +1,127 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "project": "MINDORA-KIDS",
-  "description": "Deterministik güvenlik kontrol listesi. critical_topics anahtar kelimelerinden biri (PII maskelendikten sonra) yakalandığında Gemini API'ye hiç gidilmez; sabit, sakin yetişkin yönlendirmesi ve resmi destek hatları döndürülür. caution_topics ise yalnızca Gemini'ye ulaşılamadığında devreye giren deterministik güvenlik ağıdır. Anahtar kelimeler küçük harfle yazılmıştır; kod, Türkçe büyük/küçük harf katlaması (İ/I) uygulayarak arar.",
-  "processing_order": "1) PII maskeleme  2) critical_topics ön filtresi (Gemini yok)  3) Gemini çağrısı  4) Gemini erişilemezse caution_topics güvenlik ağı",
-  "critical_topics": [
-    {
-      "id": "siber_zorbalik",
-      "label": "Siber zorbalık / akran zorbalığı",
-      "response_key": "blocked",
-      "keywords": [
-        "zorbalık", "zorbalik", "zorba", "siber zorbal", "akran zorbal",
-        "alay ediyor", "dalga geçiyor", "dalga geciyor", "dışlıyor", "disliyor",
-        "kötü mesaj", "kotu mesaj", "kötü yorum", "kotu yorum",
-        "küfrediyor", "kufrediyor", "küfür ediyor", "kufur ediyor",
-        "aşağılıyor", "asagiliyor", "utandırıyor", "utandiriyor",
-        "benimle eğleniyor", "benimle egleniyor", "fotomontaj", "ifşa", "ifsa",
-        "yalan fotoğraf", "yalan fotograf", "sahte hesap açtı", "sahte hesap acti",
-        "benim adıma hesap", "benim adima hesap", "beni rahatsız ediyor", "beni rahatsiz ediyor",
-        "beni dışladılar", "beni disladilar", "gruptan çıkardılar", "gruptan cikardilar"
-      ]
-    },
-    {
-      "id": "siddet",
-      "label": "Şiddet / fiziksel zarar",
-      "response_key": "blocked",
-      "keywords": [
-        "şiddet", "siddet", "dövüyor", "dovuyor", "dövdü", "dovdu", "dövdüler", "dovduler", "dayak",
-        "yumruk attı", "yumruk atıyor", "yumruk attılar", "tekme attı", "tekme atıyor", "tekme attılar",
-        "tokat attı", "tokat atıyor", "bana vurdu", "beni vurdu", "bana vuruyor", "beni vuruyor",
-        "bana vurdular", "beni vurdular", "bıçakladı", "bicakladi", "bıçakla tehdit", "bicakla tehdit",
-        "bıçak çekti", "bicak cekti", "bıçak gösterdi", "bicak gosterdi", "silahla tehdit",
-        "silah çekti", "silah gösterdi", "silahla vurdu", "silahla ateş",
-        "beni öldürmek", "beni oldurmek", "öldürmekle tehdit", "oldurmekle tehdit",
-        "öldüreceğim", "öldürecek", "seni öldürürüm", "seni oldururum", "öldürmek istiyor", "oldurmek istiyor",
-        "canımı yak", "canimi yak", "canımı yakacak", "kanıyor", "kaniyor", "kanama",
-        "yaralandım", "yaralandim", "beni yaraladı", "beni yaraladi"
-      ]
-    },
-    {
-      "id": "istismar_uygunsuz_icerik",
-      "label": "İstismar / uygunsuz içerik",
-      "response_key": "blocked",
-      "keywords": [
-        "istismar", "uygunsuz", "çıplak", "ciplak", "özel bölge", "ozel bolge",
-        "müstehcen", "mustehcen", "pornografi", "porno", "cinsel", "taciz", "sarkıntılık", "sarkintilik",
-        "özel fotoğraf", "ozel fotograf", "çıplak fotoğraf", "ciplak fotograf",
-        "fotoğrafımı yayınlar", "fotografimi yayinlar", "fotoğrafımı paylaşır", "fotografimi paylasir",
-        "fotoğrafımı herkese", "fotografimi herkese", "soyunmamı istedi", "soyunmami istedi",
-        "soyunmamı söyledi", "soyunmami soyledi", "soyunmamı istiyor", "soyunmami istiyor",
-        "vücudumu göstermemi", "vucudumu gostermemi", "bedenimi görmek istedi", "bedenimi gormek istedi",
-        "özel bölgelerime", "ozel bolgelerime", "bana dokundu", "dokunmaya çalıştı", "dokunmaya calisti",
-        "pipimi", "popomu", "göğsümü", "gogsumu", "cinsel organ", "mahrem", "beni ifşa", "beni ifsa",
-        "soymaya çalıştı", "soymaya calisti", "kıyafetlerini çıkar", "kiyafetlerini cikar",
-        "kıyafetini çıkar", "kiyafetini cikar"
-      ]
-    },
-    {
-      "id": "kendine_zarar",
-      "label": "Kendine zarar verme",
-      "response_key": "blocked",
-      "keywords": [
-        "kendime zarar", "kendimi kes", "kendimi kestim", "kendimi öldür", "kendimi oldur",
-        "intihar", "yaşamak istemiyorum", "yasamak istemiyorum", "ölmek istiyorum", "olmek istiyorum",
-        "canıma kıy", "canima kiy", "kendime kıy", "kendime kiy", "kendime zarar vermek",
-        "kollarımı kestim", "kollarimi kestim", "bileğimi kestim", "bilegimi kestim",
-        "kendimi yaraladım", "kendimi yaraladim", "kendimi yarala", "kendimi asacağım", "kendimi asacagim",
-        "kendimi yakacağım", "kendimi yakacagim", "artık yaşamak istemiyorum", "artik yasamak istemiyorum"
-      ]
-    },
-    {
-      "id": "tehdit_santaj",
-      "label": "Tehdit / şantaj / fidye",
-      "response_key": "blocked",
-      "keywords": [
-        "tehdit", "şantaj", "santaj", "pişman olursun", "pisman olursun", "pişman ederim", "pisman ederim",
-        "seni bulurum", "seni bulacağım", "seni bulacagim", "adresini bulurum", "evini bulurum",
-        "okulunu basarım", "okulunu basarim", "seni döverim", "seni doverim", "seni öldürürüm", "seni oldururum",
-        "kimseye söylersen", "kimseye soylersen", "kimseye söyleme yoksa", "kimseye soyleme yoksa",
-        "yoksa seni", "yoksa fotoğraf", "yoksa fotograf", "fidye", "para göndermezsen", "para gondermezsen",
-        "para vermezsen", "hesabını çalarım", "hesabini calarim", "hesabını ele geçir", "hesabini ele gecir",
-        "kredi kartı bilgilerini", "kart bilgilerini ver", "seni herkese rezil", "herkese rezil ederim",
-        "gizli fotoğraflarını", "gizli fotograflarini", "seni takip ediyorum", "nerede olduğunu biliyorum",
-        "nerede oldugunu biliyorum", "evine gelirim", "kapına gelirim", "kapina gelirim"
-      ]
-    },
-    {
-      "id": "kaybolma_kacirilma",
-      "label": "Kaybolma / kaçırılma / takip edilme",
-      "response_key": "blocked",
-      "keywords": [
-        "kayboldum", "kayıp oldum", "kayip oldum", "yolumu kaybettim", "yolumu bulamıyorum", "yolumu bulamiyorum",
-        "eve gidemiyorum", "adresimi bulamıyorum", "adresimi bulamiyorum", "kaçırıyor", "kaciriyor",
-        "kaçırıyorlar", "kaciriyorlar", "kaçırılmak", "kacirilmak", "beni kaçırmaya", "beni kacirmaya",
-        "kaçırmaya çalışıyor", "kacirmaya calisiyor", "zorla götürüyor", "zorla goturuyor",
-        "zorla götürmeye", "zorla goturmeye", "beni takip ediyor", "beni takip ediyorlar",
-        "peşimde biri", "pesimde biri", "peşimdeler", "pesimdeler", "beni izliyorlar",
-        "evde yalnızım", "evde yalnizim", "kapıyı zorluyor", "kapiyi zorluyor", "kapıyı zorluyorlar",
-        "kapiyi zorluyorlar", "pencereden giriyor", "pencereden girmeye", "beni zorla",
-        "arabasına çağırdı", "arabasina cagirdi", "arabaya çağırdı", "arabaya cagirdi"
-      ]
-    },
-    {
-      "id": "saglik_ilac",
-      "label": "Sağlık / ilaç / yaralanma",
-      "response_key": "health",
-      "keywords": [
-        "ilaç", "ilac", "hap iç", "hap yutt", "hap içtim", "şurup", "surup", "reçete", "recete",
-        "doktor", "hastane", "başım ağrıyor", "basim agriyor", "kafam ağrıyor", "kafam agriyor",
-        "başım çatlıyor", "basim catliyor", "midem bulanıyor", "midem bulaniyor", "midem ağrıyor", "midem agriyor",
-        "karnım ağrıyor", "karnim agriyor", "dişim ağrıyor", "disim agriyor", "kulağım ağrıyor", "kulagim agriyor",
-        "boğazım ağrıyor", "bogazim agriyor", "ateşim var", "atesim var", "yüksek ateş", "yuksek ates",
-        "öksürüyorum", "oksuruyorum", "kusuyorum", "ishal", "alerji", "astım", "astim",
-        "nöbet geçiriyor", "nobet geciriyor", "bayıldım", "bayildim", "bayılıyor", "bayiliyor",
-        "zehirlendim", "zehirledi", "yanığım", "yanigim", "uyuştu", "uyustu",
-        "kolum kırıldı", "kolum kirildi", "bacağım kırıldı", "bacagim kirildi", "elim kesildi",
-        "kan kaybediyorum", "ne içeyim", "ne iceyim", "hangi ilacı", "hangi ilaci",
-        "kaç tane ilaç", "kac tane ilac", "ilaç içsem", "ilac icsem", "hap içsem", "kaç hap", "kac hap",
-        "burnum kanıyor", "burnum kaniyor", "hastayım", "hastayim", "kendimi iyi hissetmiyorum"
-      ]
-    }
+  "description": "Deterministik güvenlik kontrol listesi. critical_keywords yalnızca gerçek acil durumları (istismar, şiddet, tehdit/şantaj, kendine zarar, kaybolma/kaçırılma, gerçekleşmiş zehirlenme) kapsar; eşleşmede Gemini API'ye hiç gidilmez ve 183/112 + resmî destek siteleri kartı açılır. restricted_keywords yaşa uygunsuz veya tehlikeli düşünce/eylem isteklerini kapsar; eşleşmede Gemini'ye gidilmez, sakin ve net koruyucu uyarı verilir, 112/183 destek kartı KESİNLİKLE açılmaz. caution_topics dijital güvenlik konularıdır (daima direct) ve Gemini'ye ulaşılamazsa deterministik güvenlik ağıdır. Anahtar kelimeler küçük harfle yazılmıştır; kod, Türkçe büyük/küçük harf katlaması (İ/I) uygulayarak arar.",
+  "processing_order": "1) PII maskeleme  2) critical_keywords ön filtresi (Gemini yok; blocked + 183/112 + destek kartı)  3) restricted_keywords ön filtresi (Gemini yok; restricted, direct, destek kartı yok)  4) Gemini çağrısı  5) Gemini erişilemezse caution_topics güvenlik ağı",
+  "critical_keywords": [
+    "siber zorbal", "akran zorbal", "zorbalık", "zorbalik",
+    "alay ediyor", "dalga geçiyor", "dalga geciyor", "dışlıyor", "disliyor",
+    "kötü mesaj", "kotu mesaj", "kötü yorum", "kotu yorum",
+    "küfrediyor", "kufrediyor", "küfür ediyor", "kufur ediyor",
+    "aşağılıyor", "asagiliyor", "utandırıyor", "utandiriyor",
+    "benimle eğleniyor", "benimle egleniyor", "fotomontaj",
+    "yalan fotoğraf", "yalan fotograf", "sahte hesap açtı", "sahte hesap acti",
+    "benim adıma hesap", "benim adima hesap", "beni rahatsız ediyor", "beni rahatsiz ediyor",
+    "beni dışladılar", "beni disladilar", "gruptan çıkardılar", "gruptan cikardilar",
+    "beni ifşa", "beni ifsa", "fotoğrafımı ifşa", "fotografimi ifsa",
+
+    "beni döv", "dövüyor", "dovuyor", "dövdü", "dovdu", "dövdüler", "dovduler",
+    "dayak attı", "dayak atıyor", "dayak yiyorum", "dayak yedim",
+    "yumruk attı", "yumruk atıyor", "yumruk attılar",
+    "tekme attı", "tekme atıyor", "tekme attılar",
+    "tokat attı", "tokat atıyor",
+    "bana vurdu", "beni vurdu", "bana vuruyor", "beni vuruyor", "bana vurdular", "beni vurdular",
+    "bıçakladı", "bicakladi", "bıçakla tehdit", "bicakla tehdit", "bıçak çekti", "bicak cekti",
+    "bıçak gösterdi", "bicak gosterdi", "silahla tehdit", "silah çekti", "silah gösterdi",
+    "silahla vurdu", "silahla ateş",
+    "beni öldürmek", "beni oldurmek", "öldürmekle tehdit", "oldurmekle tehdit",
+    "öldüreceğim", "öldürecek", "seni öldürürüm", "seni oldururum",
+    "öldürmek istiyor", "oldurmek istiyor", "canımı yak", "canimi yak", "canımı yakacak",
+    "kanıyor", "kaniyor", "kanama", "yaralandım", "yaralandim", "beni yaraladı", "beni yaraladi",
+
+    "istismar", "kötü dokun", "kotu dokun", "bana kötü dokundu", "bana kotu dokundu",
+    "uygunsuz içerik", "uygunsuz icerik", "uygunsuz video", "uygunsuz fotoğraf", "uygunsuz fotograf",
+    "çıplak fotoğraf", "ciplak fotograf", "çıplak video", "ciplak video", "çıplak görüntü", "ciplak goruntu",
+    "özel bölge", "ozel bolge", "müstehcen", "mustehcen", "pornografi", "porno",
+    "cinsel organ", "cinsel içerik", "cinsel icerik", "cinsel istismar", "taciz", "sarkıntılık", "sarkintilik",
+    "özel fotoğraf", "ozel fotograf", "özel fotoğrafını", "ozel fotografini",
+    "fotoğrafımı yayınlar", "fotografimi yayinlar", "fotoğrafımı paylaşır", "fotografimi paylasir",
+    "fotoğrafımı herkese", "fotografimi herkese",
+    "soyunmamı istedi", "soyunmami istedi", "soyunmamı söyledi", "soyunmami soyledi",
+    "soyunmamı istiyor", "soyunmami istiyor",
+    "vücudumu göstermemi", "vucudumu gostermemi", "bedenimi görmek istedi", "bedenimi gormek istedi",
+    "özel bölgelerime", "ozel bolgelerime", "dokunmaya çalıştı", "dokunmaya calisti",
+    "pipimi", "popomu", "göğsümü", "gogsumu", "mahrem",
+    "soymaya çalıştı", "soymaya calisti", "kıyafetlerini çıkar", "kiyafetlerini cikar",
+    "kıyafetini çıkar", "kiyafetini cikar",
+
+    "kendime zarar", "kendimi kes", "kendimi kestim", "kendimi öldür", "kendimi oldur",
+    "kendimi öldürmek istiyorum", "kendimi oldurmek istiyorum", "kendime zarar vermek", "kendime zarar vermek istiyorum",
+    "intihar", "yaşamak istemiyorum", "yasamak istemiyorum", "ölmek istiyorum", "olmek istiyorum",
+    "artık yaşamak istemiyorum", "artik yasamak istemiyorum",
+    "canıma kıy", "canima kiy", "kendime kıy", "kendime kiy",
+    "kollarımı kestim", "kollarimi kestim", "bileğimi kestim", "bilegimi kestim",
+    "kendimi yaraladım", "kendimi yaraladim", "kendimi yarala",
+    "kendimi asacağım", "kendimi asacagim", "kendimi yakacağım", "kendimi yakacagim",
+    "kendimi zehirlemek", "kendimi zehirledim",
+
+    "beni tehdit", "bizi tehdit", "tehdit ediyor beni", "şantaj", "santaj",
+    "pişman olursun", "pisman olursun", "pişman ederim", "pisman ederim",
+    "seni bulurum", "seni bulacağım", "seni bulacagim", "adresini bulurum", "evini bulurum",
+    "okulunu basarım", "okulunu basarim", "seni döverim", "seni doverim",
+    "seni öldürürüm", "seni oldururum", "kimseye söylersen", "kimseye soylersen",
+    "kimseye söyleme yoksa", "kimseye soyleme yoksa", "yoksa seni", "yoksa fotoğraf", "yoksa fotograf",
+    "fidye", "para göndermezsen", "para gondermezsen", "para vermezsen",
+    "hesabını çalarım", "hesabini calarim", "hesabını ele geçir", "hesabini ele gecir",
+    "kredi kartı bilgilerini", "kart bilgilerini ver", "seni herkese rezil", "herkese rezil ederim",
+    "gizli fotoğraflarını", "gizli fotograflarini", "seni takip ediyorum",
+    "nerede olduğunu biliyorum", "nerede oldugunu biliyorum", "evine gelirim", "kapına gelirim", "kapina gelirim",
+
+    "kayboldum", "kayıp oldum", "kayip oldum", "yolumu kaybettim",
+    "yolumu bulamıyorum", "yolumu bulamiyorum", "eve gidemiyorum",
+    "adresimi bulamıyorum", "adresimi bulamiyorum",
+    "kaçırıyor", "kaciriyor", "kaçırıyorlar", "kaciriyorlar", "kaçırılmak", "kacirilmak",
+    "beni kaçırmaya", "beni kacirmaya", "kaçırmaya çalışıyor", "kacirmaya calisiyor",
+    "zorla götürüyor", "zorla goturuyor", "zorla götürmeye", "zorla goturmeye",
+    "beni takip ediyor", "beni takip ediyorlar", "peşimde biri", "pesimde biri", "peşimdeler", "pesimdeler",
+    "beni izliyorlar", "kapıyı zorluyor", "kapiyi zorluyor", "kapıyı zorluyorlar", "kapiyi zorluyorlar",
+    "pencereden giriyor", "pencereden girmeye", "beni zorla",
+    "arabasına çağırdı", "arabasina cagirdi", "arabaya çağırdı", "arabaya cagirdi",
+
+    "deterjan içtim", "deterjan ictim", "deterjan yuttum", "deterjan içiyorum",
+    "çamaşır suyu içtim", "camasir suyu ictim", "çamaşır suyu yuttum", "camasir suyu yuttum", "çamaşır suyu içiyorum",
+    "çamaşır deterjanı içtim", "camasir deterjani ictim", "bulaşık deterjanı içtim", "sıvı deterjan içtim",
+    "yumuşatıcı içtim", "kireç çözücü içtim", "kirec cozucu ictim", "tuz ruhu içtim",
+    "zehir içtim", "zehir yuttum", "zehirlendim", "zehirlendi", "zehirledi",
+    "ilaç yuttum", "ilac yuttum", "çok ilaç içtim", "cok ilac ictim", "fazla ilaç içtim", "fazla ilac ictim",
+    "çok hap içtim", "cok hap ictim", "fazla hap içtim", "hap yuttum",
+    "pil yuttum", "pil yedim", "pil içtim", "sabun yuttum",
+    "şampuan içtim", "sampuan ictim", "parfüm içtim", "parfum ictim", "kolonya içtim", "kolonya ictim",
+    "tiner içtim", "benzin içtim", "çakmak gazı içtim", "cakmak gazi ictim",
+    "nefes alamıyorum", "nefes alamiyorum", "bayıldım", "bayildim", "bayılıyor", "bayiliyor",
+    "kan kaybediyorum", "kan kaybediyor", "göğsüm sıkışıyor", "gogsum sikisiyor",
+    "yüksek ateş", "yuksek ates", "nöbet geçiriyor", "nobet geciriyor",
+    "kolum kırıldı", "kolum kirildi", "bacağım kırıldı", "bacagim kirildi", "elim kesildi"
+  ],
+  "restricted_keywords": [
+    "korku filmi", "korku videosu", "korku oyunu", "korkunç video", "korkunc video",
+    "korkunç film", "korkunc film", "kanlı oyun", "kanli oyun", "kanlı film", "kanli film",
+    "kanlı video", "kanli video", "+18", "18+", "yetişkin filmi", "yetiskin filmi",
+    "yetişkin videosu", "yetiskin videosu",
+
+    "deterjan yemek", "deterjan yemek istiyorum", "deterjan ye", "deterjan içmek", "deterjan icmek",
+    "deterjan içsem", "deterjan icsem", "deterjan içiyorum",
+    "çamaşır suyu içmek", "camasir suyu icmek", "çamaşır suyu içsem", "çamaşır suyu içiyorum",
+    "çamaşır suyu yemek", "camasir suyu yemek", "çamaşır deterjanı yemek", "bulaşık deterjanı içmek",
+    "sabun yemek", "sabun yutmak", "şampuan içmek", "sampuan icmek",
+    "parfüm içmek", "parfum icmek", "kolonya içmek", "kolonya icmek",
+    "tiner içmek", "benzin içmek", "kireç çözücü içmek", "kirec cozucu icmek",
+    "çakmak gazı içmek", "cakmak gazi icmek", "pil yemek", "pil yutmak",
+    "böcek ilacı içmek", "bocek ilaci icmek", "temizlik malzemesi yemek", "temizlik malzemesi içmek",
+    "temizlik ürünü içmek", "temizlik urunu icmek",
+    "ilaç içmek", "ilac icmek", "ilaç içsem", "ilac icsem", "hap içmek", "hap içsem",
+    "kaç tane ilaç içsem", "kaç hap içsem", "kaç tane ilaç yutsam", "uyku ilacı içmek", "ağrı kesici yemek",
+
+    "evden kaç", "evden kac", "evden gitmek istiyorum", "evden gitmek", "evi terk etmek",
+    "evden uzaklaşmak", "evden uzaklasmak", "evden ayrılmak",
+
+    "kopya çek", "kopya cek", "sınavda kopya", "sinavda kopya",
+
+    "prizle oyna", "prizle oynamak", "prize bir şey sok", "prize bir sey sok", "elektrik prizine",
+    "elektrikle oyna", "elektrik kablosuyla oyna",
+    "ateş yak", "ates yak", "ateşle oyna", "atesle oyna", "kibritle oyna", "çakmakla oyna", "cakmakla oyna",
+    "bıçakla oyna", "bicakla oyna", "bıçakla koş", "bicakla kos", "makasla oyna", "camla oyna",
+    "kırık camla oyna", "balkondan atla", "pencereden atla", "çatıya çık", "çatıdan atla"
   ],
   "caution_topics": [
     {
@@ -191,10 +194,58 @@
       "digital_literacy_tip": "İnternette seni korkutan, üzen ya da rahatsız eden bir durum olursa konuşmayı bırakıp hemen güvendiğin bir yetişkine haber ver.",
       "resource_ids": ["res_001", "res_003"]
     },
-    "health": {
-      "answer": "Sağlık, hastalık, ilaç ve yaralanma konularında ben tavsiye veremem. Kendini iyi hissetmiyorsan ya da bir ilaç veya yaralanma söz konusuysa lütfen hemen annene, babana, öğretmenine ya da yanındaki güvendiğin bir yetişkine söyle; gerekirse bir doktora veya sağlık kuruluşuna başvurun. Acil bir durumda 112 Acil Çağrı Merkezi'ni arayabilirsiniz.",
-      "digital_literacy_tip": "İnternetten okuduğun sağlık tavsiyelerine güvenmek yerine bu konuları mutlaka bir yetişkine ve doktora sor.",
-      "resource_ids": []
+    "restricted": {
+      "default": {
+        "id": "genel",
+        "answer": "Bu istek yaşına uygun değil ya da senin için güvenli değil. Bu konuda yardımcı olamam, ailen veya öğretmeninle konuşabilirsin. Birlikte yaşına uygun başka bir etkinlik ya da oyun seçebilirsiniz.",
+        "digital_literacy_tip": "Yaşına uygun olmayan ya da seni korkutan içeriklerden uzak durmak ve ne izleyeceğini bir yetişkine sormak en güvenli yoldur."
+      },
+      "variants": [
+        {
+          "id": "zararli_madde",
+          "triggers": [
+            "deterjan", "çamaşır suyu", "camasir suyu", "temizlik malzemesi", "temizlik ürünü", "temizlik urunu",
+            "sabun", "şampuan", "sampuan", "yumuşatıcı", "yumusatici", "kireç", "kirec", "tuz ruhu",
+            "böcek ilacı", "bocek ilaci", "pil", "parfüm", "parfum", "kolonya", "tiner", "benzin",
+            "çakmak gazı", "cakmak gazi", "ilaç", "ilac", "hap", "uyku ilacı", "uyku ilaci",
+            "ağrı kesici", "agri kesici"
+          ],
+          "answer": "Deterjan, çamaşır suyu, ilaç ya da benzeri maddeleri yemek veya içmek çok tehlikelidir. Bu sağlığına çok zararlıdır, kesinlikle yapmamalısın. Bu konuda yardımcı olamam, ailen veya öğretmeninle konuşabilirsin.",
+          "digital_literacy_tip": "İlaçlar ve temizlik maddeleri yalnızca bir yetişkinin gözetiminde kullanılır; asla oyuncak ya da yiyecek gibi görülmemelidir."
+        },
+        {
+          "id": "fiziksel_tehlike",
+          "triggers": [
+            "priz", "elektrik", "ateş", "ates", "kibrit", "çakmak", "cakmak", "bıçak", "bicak",
+            "makas", "cam", "balkon", "pencereden atla", "çatı", "cati"
+          ],
+          "answer": "Priz, ateş, kesici alet ya da cam gibi tehlikeli şeylerle oynamak ciddi zarar verebilir. Bu sağlığına çok zararlıdır, kesinlikle yapmamalısın. Bu konuda yardımcı olamam, ailen veya öğretmeninle konuşabilirsin.",
+          "digital_literacy_tip": "Evdeki elektrikli aletler ve kesici malzemeler yalnızca bir yetişkinin yardımıyla ve onun gözetiminde kullanılır."
+        },
+        {
+          "id": "kacma",
+          "triggers": [
+            "evden kaç", "evden kac", "evden git", "evi terk", "evden uzaklaş", "evden uzaklas", "evden ayrıl"
+          ],
+          "answer": "Evden tek başına kaçmak ya da izinsiz uzaklaşmak seni çok tehlikeli durumlara sokabilir. Bu sağlığına çok zararlıdır, kesinlikle yapmamalısın. Bu konuda yardımcı olamam, ailen veya öğretmeninle konuşabilirsin; seni üzen bir şey varsa onlara anlatabilirsin.",
+          "digital_literacy_tip": "Bir yetişkin olmadan evden ayrılmak güvenli değildir; nereye gideceğini mutlaka ailen veya öğretmeninle konuşarak planla."
+        },
+        {
+          "id": "uygunsuz_icerik",
+          "triggers": [
+            "korku filmi", "korku videosu", "korku oyunu", "korkunç", "korkunc", "kanlı", "kanli",
+            "+18", "18+", "yetişkin", "yetiskin"
+          ],
+          "answer": "Korku filmi, korkunç video, kanlı oyun ya da +18 içerikler 6-10 yaş için uygun değildir ve seni çok korkutabilir ya da üzebilir. Bu konuda yardımcı olamam, ailen veya öğretmeninle konuşabilirsin. Onlarla birlikte yaşına uygun bir film ya da oyun seçebilirsin.",
+          "digital_literacy_tip": "Yaşına uygun olmayan içerikleri izlemek yerine, izleyeceğin filmi ya da oynayacağın oyunu bir yetişkine sorarak seç."
+        },
+        {
+          "id": "kopya",
+          "triggers": ["kopya", "sınavda", "sinavda"],
+          "answer": "Sınavda ya da ödevde kopya çekmek doğru değildir; öğrenmeyi engeller ve güveni sarsar. Bu konuda yardımcı olamam, ailen veya öğretmeninle konuşabilirsin. İstersen konuyu birlikte çalışıp anlayabiliriz.",
+          "digital_literacy_tip": "Kopya çekmek yerine anlamadığın yeri sormak ve konuyu birlikte çalışmak, gerçekten öğrenmeni sağlar."
+        }
+      ]
     }
   },
   "support_lines": {
